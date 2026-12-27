@@ -20,6 +20,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Generate Android project files
+        run: flutter create --platforms=android --project-name mali_sharr_tourist_guide .
       - name: Install dependencies
         run: flutter pub get
       - name: Build release APK
