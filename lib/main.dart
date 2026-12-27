@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const MaliSharrApp());
-}
+void main() => runApp(const MaliSharrApp());
+
+const forest = Color(0xFF174C3B);
+const leaf = Color(0xFF3F8064);
+const paper = Color(0xFFF5F6F1);
 
 class MaliSharrApp extends StatelessWidget {
   const MaliSharrApp({super.key});
@@ -14,330 +16,308 @@ class MaliSharrApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF236B50),
-          brightness: Brightness.light,
-        ),
-        scaffoldBackgroundColor: const Color(0xFFF6F8F5),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFF236B50),
-          foregroundColor: Colors.white,
-          centerTitle: false,
-        ),
+        scaffoldBackgroundColor: paper,
+        colorScheme: ColorScheme.fromSeed(seedColor: forest),
+        fontFamily: 'Roboto',
       ),
-      home: const HomePage(),
+      home: const MainScreen(),
     );
   }
 }
 
-class Place {
-  final String title;
-  final String subtitle;
-  final String description;
-  final IconData icon;
-
-  const Place({
-    required this.title,
-    required this.subtitle,
-    required this.description,
-    required this.icon,
-  });
-}
-
-const places = <Place>[
-  Place(
-    title: 'Fshati Novosellë',
-    subtitle: 'Një fshat në zemër të Malit Sharr',
-    description:
-        'Zbulo Novosellën, jetën tradicionale të fshatit, natyrën dhe mikpritjen e banorëve.',
-    icon: Icons.cottage_outlined,
-  ),
-  Place(
-    title: 'Liqeni i Bardhë',
-    subtitle: 'Bukuri alpine rreth 1,800 m mbi nivelin e detit',
-    description:
-        'Liqeni i Bardhë është një nga pikat më të veçanta natyrore të zonës. Këtu mund të planifikosh ecje dhe të shijosh peizazhin malor.',
-    icon: Icons.water,
-  ),
-  Place(
-    title: 'Lumi i Fshatit',
-    subtitle: 'Uji dhe natyra e Malit Sharr',
-    description:
-        'Ndiq rrjedhën e lumit të fshatit dhe zbulo vendet ku bashkohen rrjedhat e ujit.',
-    icon: Icons.waves,
-  ),
-];
-
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
-
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<MainScreen> createState() => _MainScreenState();
 }
 
-class _HomePageState extends State<HomePage> {
-  int selectedIndex = 0;
+class _MainScreenState extends State<MainScreen> {
+  int tab = 0;
+  String language = 'Shqip';
+  final search = TextEditingController();
 
-  static const sections = [
-    'Faqja kryesore',
-    'Vendet turistike',
-    'Restorante dhe kafene',
-    'Akomodim',
-    'Shtigjet dhe ecje',
-    'Dyqane dhe zeje',
-    'Transport dhe informacione',
-  ];
-
-  static const sectionIcons = [
-    Icons.home_outlined,
-    Icons.landscape_outlined,
-    Icons.restaurant_outlined,
-    Icons.hotel_outlined,
-    Icons.hiking,
-    Icons.storefront_outlined,
-    Icons.info_outline,
+  final categories = const [
+    (Icons.landscape_outlined, 'Natyra'),
+    (Icons.hiking, 'Shtigjet'),
+    (Icons.restaurant_outlined, 'Ushqimi'),
+    (Icons.hotel_outlined, 'Akomodimi'),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mali Sharr'),
-        actions: [
-          IconButton(
-            tooltip: 'Gjuha',
-            onPressed: () => _showLanguageInfo(context),
-            icon: const Icon(Icons.language),
-          ),
-        ],
-      ),
-      drawer: NavigationDrawer(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => selectedIndex = index);
-          Navigator.pop(context);
-        },
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 24, 24, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.terrain, size: 42, color: Color(0xFF236B50)),
-                SizedBox(height: 8),
-                Text(
-                  'Mali Sharr',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                ),
-                Text('Udhërrëfyesi yt për Novosellën dhe malet'),
-              ],
-            ),
-          ),
-          const Divider(),
-          for (var i = 0; i < sections.length; i++)
-            NavigationDrawerDestination(
-              icon: Icon(sectionIcons[i]),
-              label: Text(sections[i]),
-            ),
-        ],
-      ),
-      body: _buildSelectedSection(),
-    );
-  }
-
-  Widget _buildSelectedSection() {
-    if (selectedIndex == 1) {
-      return _buildPlacesPage();
-    }
-
-    if (selectedIndex == 0) {
-      return _buildHomeContent();
-    }
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+      body: SafeArea(
+        bottom: false,
+        child: IndexedStack(
+          index: tab,
           children: [
-            Icon(sectionIcons[selectedIndex], size: 54, color: Colors.green),
-            const SizedBox(height: 16),
-            Text(
-              sections[selectedIndex],
-              style: Theme.of(context).textTheme.headlineSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Kjo pjesë do të plotësohet në fazën e ardhshme të aplikacionit.',
-              textAlign: TextAlign.center,
-            ),
+            _home(),
+            _explore(),
+            _saved(),
+            _info(),
           ],
         ),
       ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: tab,
+        onDestinationSelected: (v) => setState(() => tab = v),
+        backgroundColor: Colors.white,
+        indicatorColor: const Color(0xFFDDEBE2),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Kryefaqja'),
+          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Eksploro'),
+          NavigationDestination(icon: Icon(Icons.bookmark_border), selectedIcon: Icon(Icons.bookmark), label: 'Të ruajtura'),
+          NavigationDestination(icon: Icon(Icons.info_outline), selectedIcon: Icon(Icons.info), label: 'Info'),
+        ],
+      ),
     );
   }
 
-  Widget _buildHomeContent() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: const LinearGradient(
-              colors: [Color(0xFF174B39), Color(0xFF398565)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Mirë se vjen në Novosellë',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
+  Widget _home() {
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          sliver: SliverToBoxAdapter(
+            child: Row(
+              children: [
+                Container(
+                  height: 44, width: 44,
+                  decoration: BoxDecoration(color: forest, borderRadius: BorderRadius.circular(14)),
+                  child: const Icon(Icons.terrain, color: Colors.white, size: 27),
                 ),
-              ),
-              SizedBox(height: 10),
-              Text(
-                'Zbulo natyrën, shtigjet dhe mikpritjen e Malit Sharr.',
-                style: TextStyle(color: Colors.white, fontSize: 16),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        Text('Zbulo zonën', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 12),
-        for (final place in places.take(3))
-          _PlaceCard(
-            place: place,
-            onTap: () => _openPlace(place),
-          ),
-        const SizedBox(height: 12),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.map_outlined, color: Color(0xFF236B50)),
-            title: const Text('Harta turistike'),
-            subtitle: const Text('Harta interaktive do të shtohet në vijim'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => setState(() => selectedIndex = 1),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPlacesPage() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text('Vendet turistike', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 8),
-        const Text('Vendet që ia vlen t’i zbulosh në Novosellë dhe rrethinë.'),
-        const SizedBox(height: 16),
-        for (final place in places)
-          _PlaceCard(place: place, onTap: () => _openPlace(place)),
-      ],
-    );
-  }
-
-  void _openPlace(Place place) {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => PlaceDetailPage(place: place),
-      ),
-    );
-  }
-
-  void _showLanguageInfo(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Gjuhët'),
-        content: const Text(
-          'Aplikacioni është duke u përgatitur në shqip, anglisht dhe maqedonisht.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Mbyll'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PlaceCard extends StatelessWidget {
-  final Place place;
-  final VoidCallback onTap;
-
-  const _PlaceCard({required this.place, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        leading: CircleAvatar(
-          radius: 25,
-          backgroundColor: const Color(0xFFE1EEE7),
-          child: Icon(place.icon, color: const Color(0xFF236B50)),
-        ),
-        title: Text(place.title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(place.subtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-class PlaceDetailPage extends StatelessWidget {
-  final Place place;
-
-  const PlaceDetailPage({super.key, required this.place});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(place.title)),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Container(
-            height: 190,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE1EEE7),
-              borderRadius: BorderRadius.circular(20),
+                const SizedBox(width: 11),
+                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('MALI SHARR', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5, color: forest, fontSize: 15)),
+                  Text('GUIDA TURISTIKE', style: TextStyle(fontSize: 10, letterSpacing: 1.8, color: Colors.black54)),
+                ])),
+                IconButton(
+                  onPressed: _chooseLanguage,
+                  icon: const Icon(Icons.language, color: forest),
+                  tooltip: 'Gjuha',
+                ),
+              ],
             ),
-            child: Icon(place.icon, size: 76, color: const Color(0xFF236B50)),
           ),
-          const SizedBox(height: 20),
-          Text(place.title, style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 10),
-          Text(place.description, style: Theme.of(context).textTheme.bodyLarge),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Navigimi me hartë do të shtohet në vijim.')),
-              );
-            },
-            icon: const Icon(Icons.directions),
-            label: const Text('Si të shkoj atje'),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+          sliver: SliverToBoxAdapter(child: _hero()),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
+          sliver: SliverToBoxAdapter(child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Eksploro zonën', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
+              TextButton(onPressed: () => setState(() => tab = 1), child: const Text('Shiko të gjitha')),
+            ],
+          )),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverToBoxAdapter(child: SizedBox(
+            height: 92,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: categories.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, i) => _category(categories[i].$1, categories[i].$2),
+            ),
+          )),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+          sliver: SliverToBoxAdapter(child: const Text('Vendet që duhen vizituar', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF20342B)))),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate([
+              _placeCard('Liqeni i Bardhë', 'Peizazh alpin • 1,800 m', Icons.water, 'Një nga bukuritë natyrore të zonës së Malit Sharr.'),
+              _placeCard('Novo Sellë', 'Fshat malor • Traditë', Icons.cottage_outlined, 'Zbulo fshatin, mikpritjen dhe jetën pranë natyrës.'),
+              _placeCard('Lumi i fshatit', 'Natyrë • Relaks', Icons.waves, 'Rrjedhat e ujit dhe peizazhet përgjatë lumit.'),
+            ]),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _hero() {
+    return Container(
+      height: 250,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft, end: Alignment.bottomRight,
+          colors: [Color(0xFF173F35), Color(0xFF397A61), Color(0xFF8BAE91)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(right: -22, top: 5, child: Icon(Icons.landscape, size: 220, color: Colors.white.withOpacity(.12))),
+          Positioned(right: 22, bottom: -22, child: Icon(Icons.terrain, size: 175, color: Colors.white.withOpacity(.16))),
+          Padding(
+            padding: const EdgeInsets.all(23),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                decoration: BoxDecoration(color: Colors.white.withOpacity(.17), borderRadius: BorderRadius.circular(30)),
+                child: const Text('MIRË SE VJEN', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.8)),
+              ),
+              const Spacer(),
+              const Text('Zbulo bukurinë\ne Malit Sharr', style: TextStyle(color: Colors.white, fontSize: 30, height: 1.12, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 9),
+              const Text('Novo Sellë • Natyrë • Aventurë', style: TextStyle(color: Colors.white, fontSize: 13)),
+              const SizedBox(height: 16),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: forest),
+                onPressed: () => setState(() => tab = 1),
+                child: const Row(mainAxisSize: MainAxisSize.min, children: [Text('Fillo eksplorimin'), SizedBox(width: 8), Icon(Icons.arrow_forward, size: 17)]),
+              ),
+            ]),
           ),
         ],
       ),
     );
+  }
+
+  Widget _category(IconData icon, String title) {
+    return Container(
+      width: 88,
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE7EAE4))),
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(icon, color: leaf, size: 25),
+        const SizedBox(height: 7),
+        Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+      ]),
+    );
+  }
+
+  Widget _placeCard(String title, String subtitle, IconData icon, String description) {
+    return Card(
+      elevation: 0,
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFE9ECE6))),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => _detail(title, subtitle, icon, description),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(children: [
+            Container(
+              width: 82, height: 82,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                gradient: const LinearGradient(colors: [Color(0xFFDDE9DF), Color(0xFFB9D0BF)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              ),
+              child: Icon(icon, color: forest, size: 38),
+            ),
+            const SizedBox(width: 13),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFF20342B))),
+              const SizedBox(height: 5),
+              Text(subtitle, style: const TextStyle(color: leaf, fontSize: 11, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 5),
+              Text(description, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+            ])),
+            const Icon(Icons.chevron_right, color: Colors.black38),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _explore() {
+    final items = [
+      ('Liqeni i Bardhë', 'Peizazh alpin', Icons.water),
+      ('Novo Sellë', 'Fshat malor', Icons.cottage_outlined),
+      ('Lumi i fshatit', 'Natyrë dhe relaks', Icons.waves),
+      ('Shtigjet malore', 'Ecje dhe aventura', Icons.hiking),
+      ('Pamje panoramike', 'Pika fotografike', Icons.photo_camera_outlined),
+    ];
+    final filtered = items.where((e) => e.$1.toLowerCase().contains(search.text.toLowerCase())).toList();
+    return Column(children: [
+      Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 12), child: Row(children: [
+        const Expanded(child: Text('Eksploro', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: forest))),
+        IconButton(onPressed: _chooseLanguage, icon: const Icon(Icons.language)),
+      ])),
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: TextField(
+        controller: search,
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          hintText: 'Kërko vende...',
+          prefixIcon: const Icon(Icons.search),
+          filled: true, fillColor: Colors.white,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+        ),
+      )),
+      Expanded(child: ListView(padding: const EdgeInsets.all(18), children: [
+        for (final e in filtered) _placeCard(e.$1, e.$2, e.$3, 'Hape për të parë më shumë informacione për këtë vend.'),
+      ])),
+    ]);
+  }
+
+  Widget _saved() => _emptyPage(Icons.bookmark_outline, 'Vendet e ruajtura', 'Ruaj vendet që dëshiron t’i vizitosh dhe gjeji këtu.');
+
+  Widget _info() => ListView(padding: const EdgeInsets.all(20), children: [
+    const SizedBox(height: 20),
+    const Icon(Icons.terrain, size: 64, color: forest),
+    const SizedBox(height: 12),
+    const Center(child: Text('Mali Sharr', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: forest))),
+    const Center(child: Text('Udhërrëfyes turistik për Novo Sellën dhe Malin Sharr')),
+    const SizedBox(height: 28),
+    _infoTile(Icons.map_outlined, 'Harta turistike', 'Harta interaktive do të shtohet në versionin vijues.'),
+    _infoTile(Icons.translate, 'Gjuha', 'Gjuha aktuale: $language', onTap: _chooseLanguage),
+    _infoTile(Icons.photo_library_outlined, 'Galeria', 'Fotografitë e vendeve do të shtohen në galeri.'),
+    _infoTile(Icons.contact_support_outlined, 'Rreth aplikacionit', 'Versioni fillestar për demonstrim.'),
+  ]);
+
+  Widget _emptyPage(IconData icon, String title, String message) => Center(child: Padding(
+    padding: const EdgeInsets.all(30),
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 65, color: leaf),
+      const SizedBox(height: 16),
+      Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: forest)),
+      const SizedBox(height: 8),
+      Text(message, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black54)),
+    ]),
+  ));
+
+  Widget _infoTile(IconData icon, String title, String subtitle, {VoidCallback? onTap}) => Card(
+    color: Colors.white, elevation: 0, child: ListTile(
+      leading: Icon(icon, color: leaf), title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+      subtitle: Text(subtitle), onTap: onTap,
+    ),
+  );
+
+  void _detail(String title, String subtitle, IconData icon, String description) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: ListView(padding: const EdgeInsets.all(20), children: [
+        Container(height: 220, decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), gradient: const LinearGradient(colors: [Color(0xFF174C3B), Color(0xFF8BAE91)])), child: Icon(icon, color: Colors.white, size: 85)),
+        const SizedBox(height: 20),
+        Text(title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: forest)),
+        const SizedBox(height: 5),
+        Text(subtitle, style: const TextStyle(color: leaf, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 16),
+        Text(description, style: const TextStyle(fontSize: 16, height: 1.5)),
+        const SizedBox(height: 24),
+        FilledButton.icon(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Navigimi do të aktivizohet në versionin vijues.'))), icon: const Icon(Icons.directions), label: const Text('Si të shkoj atje')),
+      ]),
+    )));
+  }
+
+  void _chooseLanguage() {
+    showModalBottomSheet(context: context, builder: (ctx) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      const Padding(padding: EdgeInsets.all(18), child: Text('Zgjidh gjuhën', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19))),
+      for (final l in ['Shqip', 'English', 'Македонски'])
+        ListTile(title: Text(l), trailing: language == l ? const Icon(Icons.check, color: leaf) : null, onTap: () { setState(() => language = l); Navigator.pop(ctx); }),
+      const SizedBox(height: 8),
+    ])));
   }
 }
