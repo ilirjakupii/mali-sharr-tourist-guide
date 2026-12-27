@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'advertising_page.dart';
 
 void main() => runApp(const MaliSharrApp());
 
@@ -274,6 +275,7 @@ class _MainScreenState extends State<MainScreen> {
     _infoTile(Icons.map_outlined, 'Harta turistike', 'Harta interaktive do të shtohet në versionin vijues.'),
     _infoTile(Icons.translate, 'Gjuha', 'Gjuha aktuale: $language', onTap: _chooseLanguage),
     _infoTile(Icons.photo_library_outlined, 'Galeria', 'Fotografitë e vendeve do të shtohen në galeri.'),
+    _infoTile(Icons.campaign_outlined, 'Reklamo biznesin tënd', 'Promovo biznesin me pagesë njëherëshe ose abonim mujor.', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvertisingPage()))),
     _infoTile(Icons.contact_support_outlined, 'Rreth aplikacionit', 'Versioni fillestar për demonstrim.'),
   ]);
 
