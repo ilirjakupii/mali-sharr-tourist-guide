@@ -24,6 +24,8 @@ jobs:
         run: flutter create --platforms=android --project-name mali_sharr_tourist_guide .
       - name: Install dependencies
         run: flutter pub get
+      - name: Generate app launcher icon
+        run: dart run flutter_launcher_icons
       - name: Build release APK
         run: flutter build apk --release
       - name: Upload APK
