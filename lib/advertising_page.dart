@@ -50,7 +50,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppText.tr("Së pari krijo llogari ose hyr në llogari.", "Please create an account or sign in first.", "Прво креирајте сметка или најавете се."))),
+        SnackBar(content: Text(AppText.tr("Së pari krijo llogari ose hyr në llogari.", "Please create an account or sign in first.", "Прво креирајте сметка или најавете се."))),
       );
       return;
     }
@@ -97,7 +97,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppText.tr("Nuk u ruajt kërkesa. Provo përsëri.", "Request could not be saved. Try again.", "Барањето не беше зачувано. Обидете се повторно."))),
+        SnackBar(content: Text(AppText.tr("Nuk u ruajt kërkesa. Provo përsëri.", "Request could not be saved. Try again.", "Барањето не беше зачувано. Обидете се повторно."))),
       );
     }
   }
@@ -213,7 +213,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
           ),
           if (_paymentType == 'one_time') ...[
             const SizedBox(height: 10),
-            const Text(AppText.tr("Kohëzgjatja e reklamës", "Ad duration", "Времетраење на рекламата"), style: TextStyle(fontWeight: FontWeight.w700)),
+            Text(AppText.tr("Kohëzgjatja e reklamës", "Ad duration", "Времетраење на рекламата"), style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -257,7 +257,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             icon: const Icon(Icons.campaign_outlined),
-            label: const Text(AppText.tr("Përgatit kërkesën për reklamim", "Submit advertising request", "Поднесете барање за рекламирање")),
+            label: Text(AppText.tr("Përgatit kërkesën për reklamim", "Submit advertising request", "Поднесете барање за рекламирање")),
           ),
           const SizedBox(height: 12),
           const Text(
