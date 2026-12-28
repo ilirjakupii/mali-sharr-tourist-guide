@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_text.dart';
 
 const _adminForest = Color(0xFF174C3B);
 
@@ -11,7 +12,7 @@ class BusinessAdminPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Administrimi – Mali Sharr')),
+      appBar: AppBar(title: Text(AppText.tr("Administrimi – Mali Sharr", "Administration – Mali Sharr", "Администрација – Мали Шар"))),
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
@@ -27,7 +28,7 @@ class BusinessAdminPage extends StatelessWidget {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Paneli i administrimit',
+                    AppText.tr("Paneli i administrimit", "Administration panel", "Административен панел"),
                     style: TextStyle(
                       color: _adminForest,
                       fontSize: 21,
@@ -39,58 +40,55 @@ class BusinessAdminPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Pamje paraprake',
+          Text(
+            AppText.tr("Pamje paraprake", "Preview", "Преглед"),
             style: TextStyle(color: _adminForest, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
           const Text(
-            'Këto seksione do të shfaqin të dhënat reale pasi të lidhet databaza '
-            'dhe të aktivizohet hyrja e sigurt për administratorin.',
+            AppText.tr("Këto seksione do të shfaqin të dhënat reale pasi të lidhet databaza dhe të aktivizohet hyrja e sigurt për administratorin.", "These sections will show real data once the database is connected and secure administrator sign-in is enabled.", "Овие делови ќе прикажуваат вистински податоци откако ќе се поврзе базата и ќе се овозможи безбедна најава за администраторот."),
             style: TextStyle(color: Colors.black54, height: 1.45),
           ),
           const SizedBox(height: 18),
-          const Wrap(
+          Wrap(
             spacing: 10,
             runSpacing: 10,
             children: [
-              _MetricPreview(icon: Icons.store_outlined, label: 'Biznese', value: '—'),
-              _MetricPreview(icon: Icons.campaign_outlined, label: 'Reklama aktive', value: '—'),
-              _MetricPreview(icon: Icons.autorenew, label: 'Abonime', value: '—'),
-              _MetricPreview(icon: Icons.euro_outlined, label: 'Të ardhura', value: '—'),
+              _MetricPreview(icon: Icons.store_outlined, label: AppText.tr("Biznese", "Businesses", "Бизниси"), value: '—'),
+              _MetricPreview(icon: Icons.campaign_outlined, label: AppText.tr("Reklama aktive", "Active ads", "Активни реклами"), value: '—'),
+              _MetricPreview(icon: Icons.autorenew, label: AppText.tr("Abonime", "Subscriptions", "Претплати"), value: '—'),
+              _MetricPreview(icon: Icons.euro_outlined, label: AppText.tr("Të ardhura", "Revenue", "Приходи"), value: '—'),
             ],
           ),
           const SizedBox(height: 22),
           _section(
             icon: Icons.business_outlined,
-            title: 'Bizneset',
-            description: 'Profili, kategoria, kontakti dhe statusi i miratimit.',
+            title: AppText.tr("Bizneset", "Businesses", "Бизниси"),
+            description: AppText.tr("Profili, kategoria, kontakti dhe statusi i miratimit.", "Profile, category, contact and approval status.", "Профил, категорија, контакт и статус на одобрување."),
           ),
           _section(
             icon: Icons.receipt_long_outlined,
-            title: 'Pagesat',
-            description: 'Pagesat njëherëshe, data dhe historiku i transaksioneve.',
+            title: AppText.tr("Pagesat", "Payments", "Плаќања"),
+            description: AppText.tr("Pagesat njëherëshe, data dhe historiku i transaksioneve.", "One-time payments, dates and transaction history.", "Еднократни плаќања, датуми и историја на трансакции."),
           ),
           _section(
             icon: Icons.subscriptions_outlined,
-            title: 'Abonimet',
-            description: 'Abonimet mujore, rinovimet dhe anulimet.',
+            title: AppText.tr("Abonimet", "Subscriptions", "Претплати"),
+            description: AppText.tr("Abonimet mujore, rinovimet dhe anulimet.", "Monthly subscriptions, renewals and cancellations.", "Месечни претплати, обновувања и откажувања."),
           ),
           _section(
             icon: Icons.calendar_month_outlined,
-            title: 'Skadimi i reklamave',
-            description: 'Data e fillimit dhe përfundimit; çaktivizimi pas skadimit.',
+            title: AppText.tr("Skadimi i reklamave", "Ad expiry", "Истекување на рекламите"),
+            description: AppText.tr("Data e fillimit dhe përfundimit; çaktivizimi pas skadimit.", "Start and end dates; deactivation after expiry.", "Датум на почеток и крај; деактивирање по истекот."),
           ),
           _section(
             icon: Icons.bar_chart_outlined,
-            title: 'Të ardhurat',
-            description: 'Përmbledhje mujore dhe totale e të ardhurave.',
+            title: AppText.tr("Të ardhurat", "Revenue", "Приходи"),
+            description: AppText.tr("Përmbledhje mujore dhe totale e të ardhurave.", "Monthly and total revenue summary.", "Месечен и вкупен преглед на приходите."),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Siguria: paneli nuk duhet të përdoret për administrim real derisa '
-            'të vendoset autentikimi dhe autorizimi në server. Nuk shfaqen ose '
-            'ruhen ende pagesa reale.',
+          Text(
+            AppText.tr("Siguria: paneli nuk duhet të përdoret për administrim real derisa të vendoset autentikimi dhe autorizimi në server. Nuk shfaqen ose ruhen ende pagesa reale.", "Security: this panel must not be used for real administration until server-side authentication and authorization are configured. No real payments are displayed or stored yet.", "Безбедност: овој панел не смее да се користи за вистинско администрирање додека не се постават автентикација и овластување на серверот. Сè уште не се прикажуваат или чуваат вистински плаќања."),
             style: TextStyle(fontSize: 12, color: Colors.black54, height: 1.4),
           ),
         ],
