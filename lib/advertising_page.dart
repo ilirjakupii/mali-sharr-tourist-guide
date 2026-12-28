@@ -43,7 +43,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
         _phone.text.trim().isEmpty ||
         _description.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppText.tr("Plotëso emrin, përshkrimin dhe telefonin e biznesit.", "Enter the business name, description and phone number.", "Внесете име на бизнисот, опис и телефонски број."))),
+        SnackBar(content: Text(AppText.tr("Plotëso emrin, përshkrimin dhe telefonin e biznesit.", "Enter the business name, description and phone number.", "Внесете име на бизнисот, опис и телефонски број."))),
       );
       return;
     }
@@ -76,14 +76,14 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
       showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text(AppText.tr("Kërkesa u dërgua", "Request submitted", "Барањето е испратено")),
+          title: Text(AppText.tr("Kërkesa u dërgua", "Request submitted", "Барањето е испратено")),
           content: const Text(
             'Profili i biznesit u ruajt dhe pret shqyrtimin nga administratori. '
             'Reklama nuk do të publikohet derisa të miratohet dhe të konfirmohet pagesa. '
             'Pagesa online nuk është aktivizuar ende.',
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text(AppText.tr("Mbyll", "Close", "Затвори"))),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(AppText.tr("Mbyll", "Close", "Затвори"))),
           ],
         ),
       );
@@ -133,7 +133,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(AppText.tr("Reklamo biznesin tënd", "Advertise your business", "Рекламирајте го вашиот бизнис"))),
+      appBar: AppBar(title: Text(AppText.tr("Reklamo biznesin tënd", "Advertise your business", "Рекламирајте го вашиот бизнис"))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
         children: [
