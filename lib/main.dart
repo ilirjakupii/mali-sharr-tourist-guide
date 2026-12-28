@@ -100,7 +100,7 @@ class _MainScreenState extends State<MainScreen> {
                   ),
                 ),
                 const SizedBox(width: 11),
-                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('MALI SHARR', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5, color: forest, fontSize: 15)),
                   Text(AppText.tr("GUIDA TURISTIKE", "TOURIST GUIDE", "ТУРИСТИЧКИ ВОДИЧ"), style: TextStyle(fontSize: 10, letterSpacing: 1.8, color: Colors.black54)),
                 ])),
@@ -264,7 +264,7 @@ class _MainScreenState extends State<MainScreen> {
               child: const Icon(Icons.storefront_outlined, color: Colors.white, size: 26),
             ),
             const SizedBox(width: 13),
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(AppText.tr("Reklamo biznesin tënd", "Advertise your business", "Рекламирајте го вашиот бизнис"), style: TextStyle(color: forest, fontWeight: FontWeight.w900, fontSize: 15)),
               SizedBox(height: 4),
               Text(AppText.tr("Promovo biznesin te vizitorët e Malit Sharr.", "Promote your business to visitors of Mali Sharr.", "Промовирајте го вашиот бизнис пред посетителите на Мали Шар."), style: TextStyle(color: Colors.black54, fontSize: 12)),
