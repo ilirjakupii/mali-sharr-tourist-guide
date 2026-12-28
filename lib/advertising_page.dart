@@ -200,7 +200,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
           _field(_social, AppText.tr("Facebook / Instagram", "Facebook / Instagram", "Facebook / Instagram"), Icons.share_outlined),
           _field(_photoUrl, AppText.tr("Lidhja e fotos ose logos (opsionale)", "Photo or logo link (optional)", "Линк до фотографија или лого (опционално)"), Icons.image_outlined),
           const SizedBox(height: 10),
-          const Text(
+          Text(
             AppText.tr("2. Zgjidh mënyrën e reklamimit", "2. Choose an advertising plan", "2. Изберете начин на рекламирање"),
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: _forest),
           ),
