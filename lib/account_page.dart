@@ -51,13 +51,19 @@ class _AccountPageState extends State<AccountPage> {
           'role': 'user',
           'createdAt': FieldValue.serverTimestamp(),
         });
-        if (mounted) _message('Llogaria u krijua me sukses. Mirë se erdhe!');
+        if (mounted) {
+          setState(() {});
+          _message('Llogaria u krijua me sukses. Mirë se erdhe!');
+        }
       } else {
         await auth.signInWithEmailAndPassword(
           email: _email.text.trim(),
           password: _password.text,
         );
-        if (mounted) _message('U kyçe me sukses.');
+        if (mounted) {
+          setState(() {});
+          _message('U kyçe me sukses.');
+        }
       }
     } on FirebaseAuthException catch (e) {
       _message(_authError(e.code));
