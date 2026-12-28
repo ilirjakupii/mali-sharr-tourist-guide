@@ -431,8 +431,8 @@ class _MainScreenState extends State<MainScreen> {
         elevation: 0,
         color: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        child: const Padding(
-          padding: EdgeInsets.all(17),
+        child: Padding(
+          padding: const EdgeInsets.all(17),
           child: Text(
             AppText.tr("Mali Sharr është një udhërrëfyes turistik digjital që ndihmon vizitorët të zbulojnë bukuritë natyrore, vendet interesante dhe përvojat lokale në Novo Sellë dhe në Malin Sharr. Aplikacioni synon të lidhë turistët me natyrën, kulturën dhe bizneset e zonës, duke i mbledhur informacionet kryesore në një vend.", "Mali Sharr is a digital tourist guide that helps visitors discover natural beauty, interesting places and local experiences in Novo Selo and the Mali Sharr region. The app aims to connect tourists with nature, culture and local businesses by bringing essential information together in one place.", "Мали Шар е дигитален туристички водич кој им помага на посетителите да ги откријат природните убавини, интересните места и локалните доживувања во Ново Село и регионот на Мали Шар. Апликацијата има цел да ги поврзе туристите со природата, културата и локалните бизниси, собирајќи ги најважните информации на едно место."),
             style: TextStyle(fontSize: 14, height: 1.55, color: Color(0xFF405047)),
