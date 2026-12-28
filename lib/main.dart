@@ -174,8 +174,8 @@ class _MainScreenState extends State<MainScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(left: 2, bottom: 12),
+        Padding(
+          padding: const EdgeInsets.only(left: 2, bottom: 12),
           child: Text(AppText.tr("Qasje të shpejtë", "Quick access", "Брз пристап"), style: TextStyle(
             fontSize: 19, fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
         ),
@@ -463,7 +463,7 @@ class _MainScreenState extends State<MainScreen> {
                 child: Icon(Icons.phone_android, color: forest),
               ),
               title: Text(AppText.tr("Aplikacioni", "Application", "Апликација"), style: TextStyle(fontSize: 12, color: Colors.black54)),
-              subtitle: Text('Mali Sharr – Guida Turistike', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF20342B))),
+              subtitle: Text(AppText.tr("Mali Sharr – Guida Turistike", "Mali Sharr – Tourist Guide", "Мали Шар – Туристички водич"), style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF20342B))),
             ),
           ],
         ),
