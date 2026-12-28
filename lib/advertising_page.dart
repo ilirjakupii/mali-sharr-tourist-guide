@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_text.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -15,7 +16,7 @@ class AdvertisingPage extends StatefulWidget {
 class _AdvertisingPageState extends State<AdvertisingPage> {
   String _paymentType = 'one_time';
   int _days = 30;
-  String _category = 'Restorant / Kafene';
+  String _category = AppText.tr("Restorant / Kafene", "Restaurant / Cafe", "Ресторан / Кафуле");
 
   final _name = TextEditingController();
   final _description = TextEditingController();
@@ -42,14 +43,14 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
         _phone.text.trim().isEmpty ||
         _description.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Plotëso emrin, përshkrimin dhe telefonin e biznesit.')),
+        const SnackBar(content: Text(AppText.tr("Plotëso emrin, përshkrimin dhe telefonin e biznesit.", "Enter the business name, description and phone number.", "Внесете име на бизнисот, опис и телефонски број."))),
       );
       return;
     }
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Së pari krijo llogari ose hyr në llogari.')),
+        const SnackBar(content: Text(AppText.tr("Së pari krijo llogari ose hyr në llogari.", "Please create an account or sign in first.", "Прво креирајте сметка или најавете се."))),
       );
       return;
     }
@@ -75,14 +76,14 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
       showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Kërkesa u dërgua'),
+          title: const Text(AppText.tr("Kërkesa u dërgua", "Request submitted", "Барањето е испратено")),
           content: const Text(
             'Profili i biznesit u ruajt dhe pret shqyrtimin nga administratori. '
             'Reklama nuk do të publikohet derisa të miratohet dhe të konfirmohet pagesa. '
             'Pagesa online nuk është aktivizuar ende.',
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Mbyll')),
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text(AppText.tr("Mbyll", "Close", "Затвори"))),
           ],
         ),
       );
@@ -90,13 +91,13 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.code == 'permission-denied'
-            ? 'Nuk ke leje për këtë veprim. Kontrollo Firestore Rules.'
+            ? AppText.tr("Nuk ke leje për këtë veprim. Kontrollo Firestore Rules.", "You do not have permission for this action. Check Firestore Rules.", "Немате дозвола за ова дејство. Проверете ги Firestore Rules.")
             : 'Gabim gjatë ruajtjes: ${e.code}')),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Nuk u ruajt kërkesa. Provo përsëri.')),
+        const SnackBar(content: Text(AppText.tr("Nuk u ruajt kërkesa. Provo përsëri.", "Request could not be saved. Try again.", "Барањето не беше зачувано. Обидете се повторно."))),
       );
     }
   }
@@ -132,7 +133,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Reklamo biznesin tënd')),
+      appBar: AppBar(title: const Text(AppText.tr("Reklamo biznesin tënd", "Advertise your business", "Рекламирајте го вашиот бизнис"))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
         children: [
@@ -150,7 +151,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
                 Icon(Icons.storefront_outlined, color: Colors.white, size: 34),
                 SizedBox(height: 12),
                 Text(
-                  'Bëje biznesin tënd të duket në Mali Sharr',
+                  AppText.tr("Bëje biznesin tënd të duket në Mali Sharr", "Make your business visible on Mali Sharr", "Направете го вашиот бизнис видлив на Мали Шар"),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 22,
@@ -160,7 +161,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
                 ),
                 SizedBox(height: 7),
                 Text(
-                  'Krijo profilin e biznesit dhe zgjidh mënyrën e reklamimit.',
+                  AppText.tr("Krijo profilin e biznesit dhe zgjidh mënyrën e reklamimit.", "Create your business profile and choose an advertising plan.", "Креирајте профил на бизнисот и изберете начин на рекламирање."),
                   style: TextStyle(color: Colors.white70, fontSize: 14),
                 ),
               ],
@@ -168,51 +169,51 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
           ),
           const SizedBox(height: 22),
           const Text(
-            '1. Të dhënat e biznesit',
+            AppText.tr("1. Të dhënat e biznesit", "1. Business details", "1. Податоци за бизнисот"),
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: _forest),
           ),
           const SizedBox(height: 12),
-          _field(_name, 'Emri i biznesit *', Icons.store_outlined),
+          _field(_name, AppText.tr("Emri i biznesit *", "Business name *", "Име на бизнисот *"), Icons.store_outlined),
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: DropdownButtonFormField<String>(
               value: _category,
-              decoration: _decoration('Kategoria', Icons.category_outlined),
+              decoration: _decoration(AppText.tr("Kategoria", "Category", "Категорија"), Icons.category_outlined),
               items: const [
-                'Restorant / Kafene',
-                'Akomodim',
-                'Dyqan / Zeje',
-                'Transport',
-                'Aktivitete turistike',
-                'Tjetër',
+                AppText.tr("Restorant / Kafene", "Restaurant / Cafe", "Ресторан / Кафуле"),
+                AppText.tr("Akomodim", "Accommodation", "Сместување"),
+                AppText.tr("Dyqan / Zeje", "Shop / Crafts", "Продавница / Занаети"),
+                AppText.tr("Transport", "Transport", "Транспорт"),
+                AppText.tr("Aktivitete turistike", "Tourist activities", "Туристички активности"),
+                AppText.tr("Tjetër", "Other", "Друго"),
               ].map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
               onChanged: (value) {
                 if (value != null) setState(() => _category = value);
               },
             ),
           ),
-          _field(_description, 'Përshkrimi i biznesit *', Icons.description_outlined, lines: 3),
-          _field(_phone, 'Telefoni i kontaktit *', Icons.phone_outlined, keyboard: TextInputType.phone),
-          _field(_email, 'Email', Icons.email_outlined, keyboard: TextInputType.emailAddress),
-          _field(_address, 'Adresa / Lokacioni', Icons.location_on_outlined),
-          _field(_website, 'Uebfaqja (opsionale)', Icons.language),
-          _field(_social, 'Facebook / Instagram', Icons.share_outlined),
-          _field(_photoUrl, 'Lidhja e fotos ose logos (opsionale)', Icons.image_outlined),
+          _field(_description, AppText.tr("Përshkrimi i biznesit *", "Business description *", "Опис на бизнисот *"), Icons.description_outlined, lines: 3),
+          _field(_phone, AppText.tr("Telefoni i kontaktit *", "Contact phone *", "Телефон за контакт *"), Icons.phone_outlined, keyboard: TextInputType.phone),
+          _field(_email, AppText.tr("Email", "Email", "Е-пошта"), Icons.email_outlined, keyboard: TextInputType.emailAddress),
+          _field(_address, AppText.tr("Adresa / Lokacioni", "Address / Location", "Адреса / Локација"), Icons.location_on_outlined),
+          _field(_website, AppText.tr("Uebfaqja (opsionale)", "Website (optional)", "Веб-страница (опционално)"), Icons.language),
+          _field(_social, AppText.tr("Facebook / Instagram", "Facebook / Instagram", "Facebook / Instagram"), Icons.share_outlined),
+          _field(_photoUrl, AppText.tr("Lidhja e fotos ose logos (opsionale)", "Photo or logo link (optional)", "Линк до фотографија или лого (опционално)"), Icons.image_outlined),
           const SizedBox(height: 10),
           const Text(
-            '2. Zgjidh mënyrën e reklamimit',
+            AppText.tr("2. Zgjidh mënyrën e reklamimit", "2. Choose an advertising plan", "2. Изберете начин на рекламирање"),
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: _forest),
           ),
           const SizedBox(height: 12),
           _planCard(
             value: 'one_time',
-            title: 'Pagesë njëherëshe',
-            subtitle: '30, 90 ose 180 ditë. Pagesë vetëm një herë.',
+            title: AppText.tr("Pagesë njëherëshe", "One-time payment", "Еднократно плаќање"),
+            subtitle: AppText.tr("30, 90 ose 180 ditë. Pagesë vetëm një herë.", "30, 90 or 180 days. Pay once.", "30, 90 или 180 дена. Еднократно плаќање."),
             icon: Icons.calendar_month_outlined,
           ),
           if (_paymentType == 'one_time') ...[
             const SizedBox(height: 10),
-            const Text('Kohëzgjatja e reklamës', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(AppText.tr("Kohëzgjatja e reklamës", "Ad duration", "Времетраење на рекламата"), style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -228,22 +229,22 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
             const Padding(
               padding: EdgeInsets.only(top: 8, bottom: 14),
               child: Text(
-                'Reklama çaktivizohet kur përfundon periudha. Pronari mund ta rinovojë.',
+                AppText.tr("Reklama çaktivizohet kur përfundon periudha. Pronari mund ta rinovojë.", "The ad is deactivated when the period ends. The owner can renew it.", "Рекламата се деактивира кога ќе заврши периодот. Сопственикот може да ја обнови."),
                 style: TextStyle(color: Colors.black54, height: 1.4, fontSize: 13),
               ),
             ),
           ],
           _planCard(
             value: 'monthly',
-            title: 'Abonim mujor',
-            subtitle: 'Pagesë mujore me rinovim automatik.',
+            title: AppText.tr("Abonim mujor", "Monthly subscription", "Месечна претплата"),
+            subtitle: AppText.tr("Pagesë mujore me rinovim automatik.", "Monthly payment with automatic renewal.", "Месечно плаќање со автоматско обновување."),
             icon: Icons.autorenew,
           ),
           if (_paymentType == 'monthly')
             const Padding(
               padding: EdgeInsets.only(top: 10, bottom: 14),
               child: Text(
-                'Vazhdon çdo muaj derisa të anulohet. Reklama mbetet aktive deri në fund të periudhës së paguar.',
+                AppText.tr("Vazhdon çdo muaj derisa të anulohet. Reklama mbetet aktive deri në fund të periudhës së paguar.", "Continues every month until cancelled. The ad remains active until the end of the paid period.", "Продолжува секој месец додека не се откаже. Рекламата останува активна до крајот на платениот период."),
                 style: TextStyle(color: Colors.black54, height: 1.4, fontSize: 13),
               ),
             ),
@@ -256,7 +257,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             icon: const Icon(Icons.campaign_outlined),
-            label: const Text('Përgatit kërkesën për reklamim'),
+            label: const Text(AppText.tr("Përgatit kërkesën për reklamim", "Submit advertising request", "Поднесете барање за рекламирање")),
           ),
           const SizedBox(height: 12),
           const Text(
