@@ -145,7 +145,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
                 colors: [_forest, Color(0xFF397A61)],
               ),
             ),
-            child: const Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(Icons.storefront_outlined, color: Colors.white, size: 34),
@@ -168,7 +168,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
             ),
           ),
           const SizedBox(height: 22),
-          const Text(
+          Text(
             AppText.tr("1. Të dhënat e biznesit", "1. Business details", "1. Податоци за бизнисот"),
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: _forest),
           ),
@@ -179,7 +179,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
             child: DropdownButtonFormField<String>(
               value: _category,
               decoration: _decoration(AppText.tr("Kategoria", "Category", "Категорија"), Icons.category_outlined),
-              items: const [
+              items: [
                 AppText.tr("Restorant / Kafene", "Restaurant / Cafe", "Ресторан / Кафуле"),
                 AppText.tr("Akomodim", "Accommodation", "Сместување"),
                 AppText.tr("Dyqan / Zeje", "Shop / Crafts", "Продавница / Занаети"),
@@ -226,8 +226,8 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
                   ),
               ],
             ),
-            const Padding(
-              padding: EdgeInsets.only(top: 8, bottom: 14),
+            Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 14),
               child: Text(
                 AppText.tr("Reklama çaktivizohet kur përfundon periudha. Pronari mund ta rinovojë.", "The ad is deactivated when the period ends. The owner can renew it.", "Рекламата се деактивира кога ќе заврши периодот. Сопственикот може да ја обнови."),
                 style: TextStyle(color: Colors.black54, height: 1.4, fontSize: 13),
@@ -241,8 +241,8 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
             icon: Icons.autorenew,
           ),
           if (_paymentType == 'monthly')
-            const Padding(
-              padding: EdgeInsets.only(top: 10, bottom: 14),
+            Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 14),
               child: Text(
                 AppText.tr("Vazhdon çdo muaj derisa të anulohet. Reklama mbetet aktive deri në fund të periudhës së paguar.", "Continues every month until cancelled. The ad remains active until the end of the paid period.", "Продолжува секој месец додека не се откаже. Рекламата останува активна до крајот на платениот период."),
                 style: TextStyle(color: Colors.black54, height: 1.4, fontSize: 13),
@@ -260,9 +260,8 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
             label: Text(AppText.tr("Përgatit kërkesën për reklamim", "Submit advertising request", "Поднесете барање за рекламирање")),
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Shënim: ky formular është prototip. Ruajtja e profileve, ngarkimi i fotove, '
-            'pagesat reale dhe abonimet kërkojnë lidhjen e databazës dhe sistemit të pagesave.',
+          Text(
+            AppText.tr("Shënim: ky formular është prototip. Ruajtja e profileve, ngarkimi i fotove, pagesat reale dhe abonimet kërkojnë lidhjen e databazës dhe sistemit të pagesave.", "Note: this form is a prototype. Profile storage, photo uploads, real payments and subscriptions require database and payment-system integration.", "Забелешка: овој формулар е прототип. Зачувувањето профили, прикачувањето фотографии, реалните плаќања и претплатите бараат поврзување со база на податоци и систем за плаќање."),
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.black54, fontSize: 12, height: 1.4),
           ),
