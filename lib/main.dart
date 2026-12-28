@@ -160,9 +160,9 @@ class _MainScreenState extends State<MainScreen> {
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
-              _placeCard('Liqeni i Bardhë', AppText.tr("Peizazh alpin • 1,800 m", "Alpine landscape • 1,800 m", "Алпски пејзаж • 1.800 м"), Icons.water, 'Një nga bukuritë natyrore të zonës së Malit Sharr.'),
-              _placeCard('Novo Sellë', AppText.tr("Fshat malor • Traditë", "Mountain village • Tradition", "Планинско село • Традиција"), Icons.cottage_outlined, 'Zbulo fshatin, mikpritjen dhe jetën pranë natyrës.'),
-              _placeCard('Lumi i fshatit', AppText.tr("Natyrë • Relaks", "Nature • Relaxation", "Природа • Релаксација"), Icons.waves, 'Rrjedhat e ujit dhe peizazhet përgjatë lumit.'),
+              _placeCard('Liqeni i Bardhë', AppText.tr("Peizazh alpin • 1,800 m", "Alpine landscape • 1,800 m", "Алпски пејзаж • 1.800 м"), Icons.water, AppText.tr("Një nga bukuritë natyrore të zonës së Malit Sharr.", "One of the natural beauties of the Mali Sharr region.", "Една од природните убавини на регионот Мали Шар.")),
+              _placeCard('Novo Sellë', AppText.tr("Fshat malor • Traditë", "Mountain village • Tradition", "Планинско село • Традиција"), Icons.cottage_outlined, AppText.tr("Zbulo fshatin, mikpritjen dhe jetën pranë natyrës.", "Discover the village, its hospitality and life close to nature.", "Откријте го селото, гостопримството и животот во близина на природата.")),
+              _placeCard('Lumi i fshatit', AppText.tr("Natyrë • Relaks", "Nature • Relaxation", "Природа • Релаксација"), Icons.waves, AppText.tr("Rrjedhat e ujit dhe peizazhet përgjatë lumit.", "Flowing water and scenery along the river.", "Течението на водата и пејзажите покрај реката.")),
             ]),
           ),
         ),
@@ -417,7 +417,7 @@ class _MainScreenState extends State<MainScreen> {
       const SizedBox(height: 16),
       const Center(child: Text('Mali Sharr', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: forest))),
       const SizedBox(height: 5),
-      const Center(
+      Center(
         child: Text(
           AppText.tr("Udhërrëfyes turistik për Novo Sellën dhe Malin Sharr", "Tourist guide to Novo Selo and Mali Sharr", "Туристички водич за Ново Село и Мали Шар"),
           textAlign: TextAlign.center,
