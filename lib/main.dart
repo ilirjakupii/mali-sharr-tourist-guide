@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_text.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'advertising_page.dart';
@@ -41,14 +42,14 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int tab = 0;
-  String language = 'Shqip';
+  String language = AppText.tr("Shqip", "Albanian", "Албански");
   final search = TextEditingController();
 
   final categories = const [
-    (Icons.landscape_outlined, 'Natyra'),
-    (Icons.hiking, 'Shtigjet'),
-    (Icons.restaurant_outlined, 'Ushqimi'),
-    (Icons.hotel_outlined, 'Akomodimi'),
+    (Icons.landscape_outlined, AppText.tr("Natyra", "Nature", "Природа")),
+    (Icons.hiking, AppText.tr("Shtigjet", "Trails", "Патеки")),
+    (Icons.restaurant_outlined, AppText.tr("Ushqimi", "Food", "Храна")),
+    (Icons.hotel_outlined, AppText.tr("Akomodimi", "Accommodation", "Сместување")),
   ];
 
   @override
@@ -72,10 +73,10 @@ class _MainScreenState extends State<MainScreen> {
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFDDEBE2),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Kryefaqja'),
-          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'Eksploro'),
-          NavigationDestination(icon: Icon(Icons.bookmark_border), selectedIcon: Icon(Icons.bookmark), label: 'Të ruajtura'),
-          NavigationDestination(icon: Icon(Icons.info_outline), selectedIcon: Icon(Icons.info), label: 'Info'),
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: AppText.tr("Kryefaqja", "Home", "Почетна")),
+          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: AppText.tr("Eksploro", "Explore", "Истражи")),
+          NavigationDestination(icon: Icon(Icons.bookmark_border), selectedIcon: Icon(Icons.bookmark), label: AppText.tr("Të ruajtura", "Saved", "Зачувани")),
+          NavigationDestination(icon: Icon(Icons.info_outline), selectedIcon: Icon(Icons.info), label: AppText.tr("Info", "Info", "Информации")),
         ],
       ),
     );
@@ -101,17 +102,17 @@ class _MainScreenState extends State<MainScreen> {
                 const SizedBox(width: 11),
                 const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('MALI SHARR', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5, color: forest, fontSize: 15)),
-                  Text('GUIDA TURISTIKE', style: TextStyle(fontSize: 10, letterSpacing: 1.8, color: Colors.black54)),
+                  Text(AppText.tr("GUIDA TURISTIKE", "TOURIST GUIDE", "ТУРИСТИЧКИ ВОДИЧ"), style: TextStyle(fontSize: 10, letterSpacing: 1.8, color: Colors.black54)),
                 ])),
                 IconButton(
                   onPressed: _chooseLanguage,
                   icon: const Icon(Icons.language, color: forest),
-                  tooltip: 'Gjuha',
+                  tooltip: AppText.tr("Gjuha", "Language", "Јазик"),
                 ),
                 IconButton(
                   onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AccountPage())),
                   icon: const Icon(Icons.account_circle_outlined, color: forest, size: 28),
-                  tooltip: 'Llogaria ime',
+                  tooltip: AppText.tr("Llogaria ime", "My account", "Моја сметка"),
                 ),
               ],
             ),
@@ -134,8 +135,8 @@ class _MainScreenState extends State<MainScreen> {
           sliver: SliverToBoxAdapter(child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Eksploro zonën', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
-              TextButton(onPressed: () => setState(() => tab = 1), child: const Text('Shiko të gjitha')),
+              const Text(AppText.tr("Eksploro zonën", "Explore the area", "Истражете ја областа"), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
+              TextButton(onPressed: () => setState(() => tab = 1), child: const Text(AppText.tr("Shiko të gjitha", "See all", "Види сè"))),
             ],
           )),
         ),
@@ -153,15 +154,15 @@ class _MainScreenState extends State<MainScreen> {
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-          sliver: SliverToBoxAdapter(child: const Text('Vendet që duhen vizituar', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF20342B)))),
+          sliver: SliverToBoxAdapter(child: const Text(AppText.tr("Vendet që duhen vizituar", "Places to visit", "Места за посета"), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF20342B)))),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
-              _placeCard('Liqeni i Bardhë', 'Peizazh alpin • 1,800 m', Icons.water, 'Një nga bukuritë natyrore të zonës së Malit Sharr.'),
-              _placeCard('Novo Sellë', 'Fshat malor • Traditë', Icons.cottage_outlined, 'Zbulo fshatin, mikpritjen dhe jetën pranë natyrës.'),
-              _placeCard('Lumi i fshatit', 'Natyrë • Relaks', Icons.waves, 'Rrjedhat e ujit dhe peizazhet përgjatë lumit.'),
+              _placeCard('Liqeni i Bardhë', AppText.tr("Peizazh alpin • 1,800 m", "Alpine landscape • 1,800 m", "Алпски пејзаж • 1.800 м"), Icons.water, 'Një nga bukuritë natyrore të zonës së Malit Sharr.'),
+              _placeCard('Novo Sellë', AppText.tr("Fshat malor • Traditë", "Mountain village • Tradition", "Планинско село • Традиција"), Icons.cottage_outlined, 'Zbulo fshatin, mikpritjen dhe jetën pranë natyrës.'),
+              _placeCard('Lumi i fshatit', AppText.tr("Natyrë • Relaks", "Nature • Relaxation", "Природа • Релаксација"), Icons.waves, 'Rrjedhat e ujit dhe peizazhet përgjatë lumit.'),
             ]),
           ),
         ),
@@ -175,24 +176,24 @@ class _MainScreenState extends State<MainScreen> {
       children: [
         const Padding(
           padding: EdgeInsets.only(left: 2, bottom: 12),
-          child: Text('Qasje të shpejtë', style: TextStyle(
+          child: Text(AppText.tr("Qasje të shpejtë", "Quick access", "Брз пристап"), style: TextStyle(
             fontSize: 19, fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
         ),
         Row(children: [
           Expanded(child: _quickAction(
-            icon: Icons.map_outlined, title: 'Harta turistike',
-            subtitle: 'Zbulo zonën', onTap: () => _featurePage(
-              'Harta turistike', Icons.map_outlined,
-              'Harta interaktive e Malit Sharr do të aktivizohet në një përditësim të ardhshëm.'))),
+            icon: Icons.map_outlined, title: AppText.tr("Harta turistike", "Tourist map", "Туристичка мапа"),
+            subtitle: AppText.tr("Zbulo zonën", "Discover the area", "Откријте ја областа"), onTap: () => _featurePage(
+              AppText.tr("Harta turistike", "Tourist map", "Туристичка мапа"), Icons.map_outlined,
+              AppText.tr("Harta interaktive e Malit Sharr do të aktivizohet në një përditësim të ardhshëm.", "The interactive map of Mali Sharr will be enabled in a future update.", "Интерактивната мапа на Мали Шар ќе биде овозможена во идно ажурирање.")))),
           const SizedBox(width: 10),
           Expanded(child: _quickAction(
-            icon: Icons.photo_library_outlined, title: 'Galeria',
-            subtitle: 'Foto nga zona', onTap: () => _featurePage(
-              'Galeria', Icons.photo_library_outlined,
-              'Galeria fotografike po përgatitet. Fotografitë e vendeve turistike do të shfaqen këtu.'))),
+            icon: Icons.photo_library_outlined, title: AppText.tr("Galeria", "Gallery", "Галерија"),
+            subtitle: AppText.tr("Foto nga zona", "Photos from the area", "Фотографии од областа"), onTap: () => _featurePage(
+              AppText.tr("Galeria", "Gallery", "Галерија"), Icons.photo_library_outlined,
+              AppText.tr("Galeria fotografike po përgatitet. Fotografitë e vendeve turistike do të shfaqen këtu.", "The photo gallery is being prepared. Photos of tourist attractions will appear here.", "Фото-галеријата се подготвува. Тука ќе се прикажуваат фотографии од туристичките места.")))),
           const SizedBox(width: 10),
           Expanded(child: _quickAction(
-            icon: Icons.language, title: 'Gjuha',
+            icon: Icons.language, title: AppText.tr("Gjuha", "Language", "Јазик"),
             subtitle: language, onTap: _chooseLanguage)),
         ]),
       ],
@@ -264,9 +265,9 @@ class _MainScreenState extends State<MainScreen> {
             ),
             const SizedBox(width: 13),
             const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Reklamo biznesin tënd', style: TextStyle(color: forest, fontWeight: FontWeight.w900, fontSize: 15)),
+              Text(AppText.tr("Reklamo biznesin tënd", "Advertise your business", "Рекламирајте го вашиот бизнис"), style: TextStyle(color: forest, fontWeight: FontWeight.w900, fontSize: 15)),
               SizedBox(height: 4),
-              Text('Promovo biznesin te vizitorët e Malit Sharr.', style: TextStyle(color: Colors.black54, fontSize: 12)),
+              Text(AppText.tr("Promovo biznesin te vizitorët e Malit Sharr.", "Promote your business to visitors of Mali Sharr.", "Промовирајте го вашиот бизнис пред посетителите на Мали Шар."), style: TextStyle(color: Colors.black54, fontSize: 12)),
             ])),
             const Icon(Icons.arrow_forward_ios, color: forest, size: 17),
           ]),
@@ -296,17 +297,17 @@ class _MainScreenState extends State<MainScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                 decoration: BoxDecoration(color: Colors.white.withOpacity(.17), borderRadius: BorderRadius.circular(30)),
-                child: const Text('MIRË SE VJEN', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.8)),
+                child: const Text(AppText.tr("MIRË SE VJEN", "WELCOME", "ДОБРЕДОЈДОВТЕ"), style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.8)),
               ),
               const Spacer(),
               const Text('Zbulo bukurinë\ne Malit Sharr', style: TextStyle(color: Colors.white, fontSize: 30, height: 1.12, fontWeight: FontWeight.w900)),
               const SizedBox(height: 9),
-              const Text('Novo Sellë • Natyrë • Aventurë', style: TextStyle(color: Colors.white, fontSize: 13)),
+              const Text(AppText.tr("Novo Sellë • Natyrë • Aventurë", "Novo Selo • Nature • Adventure", "Ново Село • Природа • Авантура"), style: TextStyle(color: Colors.white, fontSize: 13)),
               const SizedBox(height: 16),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: forest),
                 onPressed: () => setState(() => tab = 1),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [Text('Fillo eksplorimin'), SizedBox(width: 8), Icon(Icons.arrow_forward, size: 17)]),
+                child: const Row(mainAxisSize: MainAxisSize.min, children: [Text(AppText.tr("Fillo eksplorimin", "Start exploring", "Започнете со истражување")), SizedBox(width: 8), Icon(Icons.arrow_forward, size: 17)]),
               ),
             ]),
           ),
@@ -366,34 +367,34 @@ class _MainScreenState extends State<MainScreen> {
   Widget _explore() {
     final items = [
       ('Liqeni i Bardhë', 'Peizazh alpin', Icons.water),
-      ('Novo Sellë', 'Fshat malor', Icons.cottage_outlined),
-      ('Lumi i fshatit', 'Natyrë dhe relaks', Icons.waves),
-      ('Shtigjet malore', 'Ecje dhe aventura', Icons.hiking),
-      ('Pamje panoramike', 'Pika fotografike', Icons.photo_camera_outlined),
+      ('Novo Sellë', AppText.tr("Fshat malor", "Mountain village", "Планинско село"), Icons.cottage_outlined),
+      ('Lumi i fshatit', AppText.tr("Natyrë dhe relaks", "Nature and relaxation", "Природа и релаксација"), Icons.waves),
+      ('Shtigjet malore', AppText.tr("Ecje dhe aventura", "Hiking and adventure", "Пешачење и авантури"), Icons.hiking),
+      ('Pamje panoramike', AppText.tr("Pika fotografike", "Photo spots", "Места за фотографирање"), Icons.photo_camera_outlined),
     ];
     final filtered = items.where((e) => e.$1.toLowerCase().contains(search.text.toLowerCase())).toList();
     return Column(children: [
       Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 12), child: Row(children: [
-        const Expanded(child: Text('Eksploro', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: forest))),
+        const Expanded(child: Text(AppText.tr("Eksploro", "Explore", "Истражи"), style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: forest))),
         IconButton(onPressed: _chooseLanguage, icon: const Icon(Icons.language)),
       ])),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: TextField(
         controller: search,
         onChanged: (_) => setState(() {}),
         decoration: InputDecoration(
-          hintText: 'Kërko vende...',
+          hintText: AppText.tr("Kërko vende...", "Search places...", "Пребарај места..."),
           prefixIcon: const Icon(Icons.search),
           filled: true, fillColor: Colors.white,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
         ),
       )),
       Expanded(child: ListView(padding: const EdgeInsets.all(18), children: [
-        for (final e in filtered) _placeCard(e.$1, e.$2, e.$3, 'Hape për të parë më shumë informacione për këtë vend.'),
+        for (final e in filtered) _placeCard(e.$1, e.$2, e.$3, AppText.tr("Hape për të parë më shumë informacione për këtë vend.", "Open to see more information about this place.", "Отворете за повеќе информации за ова место.")),
       ])),
     ]);
   }
 
-  Widget _saved() => _emptyPage(Icons.bookmark_outline, 'Vendet e ruajtura', 'Ruaj vendet që dëshiron t’i vizitosh dhe gjeji këtu.');
+  Widget _saved() => _emptyPage(Icons.bookmark_outline, AppText.tr("Vendet e ruajtura", "Saved places", "Зачувани места"), AppText.tr("Ruaj vendet që dëshiron t’i vizitosh dhe gjeji këtu.", "Save the places you want to visit and find them here.", "Зачувајте ги местата што сакате да ги посетите и најдете ги тука."));
 
   Widget _info() => ListView(
     padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
@@ -418,13 +419,13 @@ class _MainScreenState extends State<MainScreen> {
       const SizedBox(height: 5),
       const Center(
         child: Text(
-          'Udhërrëfyes turistik për Novo Sellën dhe Malin Sharr',
+          AppText.tr("Udhërrëfyes turistik për Novo Sellën dhe Malin Sharr", "Tourist guide to Novo Selo and Mali Sharr", "Туристички водич за Ново Село и Мали Шар"),
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.black54, fontSize: 13),
         ),
       ),
       const SizedBox(height: 26),
-      const Text('Rreth aplikacionit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: forest)),
+      const Text(AppText.tr("Rreth aplikacionit", "About the app", "За апликацијата"), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: forest)),
       const SizedBox(height: 9),
       Card(
         elevation: 0,
@@ -433,13 +434,13 @@ class _MainScreenState extends State<MainScreen> {
         child: const Padding(
           padding: EdgeInsets.all(17),
           child: Text(
-            'Mali Sharr është një udhërrëfyes turistik digjital që ndihmon vizitorët të zbulojnë bukuritë natyrore, vendet interesante dhe përvojat lokale në Novo Sellë dhe në Malin Sharr. Aplikacioni synon të lidhë turistët me natyrën, kulturën dhe bizneset e zonës, duke i mbledhur informacionet kryesore në një vend.',
+            AppText.tr("Mali Sharr është një udhërrëfyes turistik digjital që ndihmon vizitorët të zbulojnë bukuritë natyrore, vendet interesante dhe përvojat lokale në Novo Sellë dhe në Malin Sharr. Aplikacioni synon të lidhë turistët me natyrën, kulturën dhe bizneset e zonës, duke i mbledhur informacionet kryesore në një vend.", "Mali Sharr is a digital tourist guide that helps visitors discover natural beauty, interesting places and local experiences in Novo Selo and the Mali Sharr region. The app aims to connect tourists with nature, culture and local businesses by bringing essential information together in one place.", "Мали Шар е дигитален туристички водич кој им помага на посетителите да ги откријат природните убавини, интересните места и локалните доживувања во Ново Село и регионот на Мали Шар. Апликацијата има цел да ги поврзе туристите со природата, културата и локалните бизниси, собирајќи ги најважните информации на едно место."),
             style: TextStyle(fontSize: 14, height: 1.55, color: Color(0xFF405047)),
           ),
         ),
       ),
       const SizedBox(height: 22),
-      const Text('Informacioni i zhvilluesit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: forest)),
+      const Text(AppText.tr("Informacioni i zhvilluesit", "Developer information", "Информации за развивачот"), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: forest)),
       const SizedBox(height: 9),
       Card(
         elevation: 0,
@@ -452,7 +453,7 @@ class _MainScreenState extends State<MainScreen> {
                 backgroundColor: Color(0xFFE5EFE7),
                 child: Icon(Icons.person_outline, color: forest),
               ),
-              title: Text('Zhvilluesi', style: TextStyle(fontSize: 12, color: Colors.black54)),
+              title: Text(AppText.tr("Zhvilluesi", "Developer", "Развивач"), style: TextStyle(fontSize: 12, color: Colors.black54)),
               subtitle: Text('Ilir Jakupi', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
             ),
             Divider(height: 1, indent: 16, endIndent: 16),
@@ -461,7 +462,7 @@ class _MainScreenState extends State<MainScreen> {
                 backgroundColor: Color(0xFFE5EFE7),
                 child: Icon(Icons.phone_android, color: forest),
               ),
-              title: Text('Aplikacioni', style: TextStyle(fontSize: 12, color: Colors.black54)),
+              title: Text(AppText.tr("Aplikacioni", "Application", "Апликација"), style: TextStyle(fontSize: 12, color: Colors.black54)),
               subtitle: Text('Mali Sharr – Guida Turistike', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF20342B))),
             ),
           ],
@@ -504,16 +505,16 @@ class _MainScreenState extends State<MainScreen> {
         const SizedBox(height: 16),
         Text(description, style: const TextStyle(fontSize: 16, height: 1.5)),
         const SizedBox(height: 24),
-        FilledButton.icon(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Navigimi do të aktivizohet në versionin vijues.'))), icon: const Icon(Icons.directions), label: const Text('Si të shkoj atje')),
+        FilledButton.icon(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppText.tr("Navigimi do të aktivizohet në versionin vijues.", "Navigation will be enabled in a future version.", "Навигацијата ќе биде овозможена во следната верзија.")))), icon: const Icon(Icons.directions), label: const Text(AppText.tr("Si të shkoj atje", "How to get there", "Како да стигнете"))),
       ]),
     )));
   }
 
   void _chooseLanguage() {
     showModalBottomSheet(context: context, builder: (ctx) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const Padding(padding: EdgeInsets.all(18), child: Text('Zgjidh gjuhën', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19))),
-      for (final l in ['Shqip', 'English', 'Македонски'])
-        ListTile(title: Text(l), trailing: language == l ? const Icon(Icons.check, color: leaf) : null, onTap: () { setState(() => language = l); Navigator.pop(ctx); }),
+      const Padding(padding: EdgeInsets.all(18), child: Text(AppText.tr("Zgjidh gjuhën", "Choose language", "Изберете јазик"), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19))),
+      for (final l in [AppText.tr("Shqip", "Albanian", "Албански"), 'English', 'Македонски'])
+        ListTile(title: Text(l), trailing: language == l ? const Icon(Icons.check, color: leaf) : null, onTap: () { AppText.language = l; setState(() => language = l); Navigator.pop(ctx); }),
       const SizedBox(height: 8),
     ])));
   }
