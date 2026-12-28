@@ -219,7 +219,7 @@ class _AccountPageState extends State<AccountPage> {
           ),
         ),
         const SizedBox(height: 10),
-        const Text(AppText.tr("Fotografia e profilit", "Profile photo", "Профилна фотографија"), textAlign: TextAlign.center,
+        Text(AppText.tr("Fotografia e profilit", "Profile photo", "Профилна фотографија"), textAlign: TextAlign.center,
           style: TextStyle(color: Colors.black54)),
         const SizedBox(height: 24),
         const Text(AppText.tr("Profili im", "My profile", "Мој профил"), style: TextStyle(
@@ -234,7 +234,7 @@ class _AccountPageState extends State<AccountPage> {
         TextField(
           readOnly: true,
           controller: TextEditingController(text: user.email ?? ''),
-          decoration: _decoration(AppText.tr("Emaili", AppText.tr("Email", "Email", "Е-пошта"), "Е-пошта"), Icons.email_outlined),
+          decoration: _decoration(AppText.tr("Emaili", "Email", "Е-пошта"), Icons.email_outlined),
         ),
         const SizedBox(height: 16),
         SizedBox(
@@ -242,7 +242,7 @@ class _AccountPageState extends State<AccountPage> {
           child: FilledButton.icon(
             onPressed: _busy ? null : _saveProfileName,
             icon: const Icon(Icons.save_outlined),
-            label: const Text(AppText.tr("Ruaj ndryshimet", "Save changes", "Зачувај промени")),
+            label: Text(AppText.tr("Ruaj ndryshimet", "Save changes", "Зачувај промени")),
           ),
         ),
         if (_busy) ...[
@@ -269,7 +269,7 @@ class _AccountPageState extends State<AccountPage> {
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
     return Scaffold(
-      appBar: AppBar(title: const Text(AppText.tr("Llogaria ime", "My account", "Моја сметка"))),
+      appBar: AppBar(title: Text(AppText.tr("Llogaria ime", "My account", "Моја сметка"))),
       body: user != null
           ? _profile(user)
           : ListView(
