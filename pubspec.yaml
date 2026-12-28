@@ -1,7 +1,7 @@
 name: mali_sharr_tourist_guide
 description: Tourist guide for Novo Selo and Mali Sharr, North Macedonia.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
@@ -14,6 +14,17 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+  assets:
+    - Media/app_logo.png
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "Media/app_logo.png"
+  adaptive_icon_background: "#174C3B"
+  adaptive_icon_foreground: "Media/app_logo.png"
+  min_sdk_android: 21
