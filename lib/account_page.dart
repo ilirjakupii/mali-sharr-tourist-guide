@@ -284,7 +284,7 @@ class _AccountPageState extends State<AccountPage> {
                   textAlign: TextAlign.center, style: TextStyle(color: Colors.black54)),
                 const SizedBox(height: 24),
                 SegmentedButton<bool>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(value: true, label: Text(AppText.tr("Krijo llogari", "Create account", "Креирај сметка")), icon: Icon(Icons.person_add_alt_1)),
                     ButtonSegment(value: false, label: Text(AppText.tr("Hyr", "Sign in", "Најави се")), icon: Icon(Icons.login)),
                   ],
