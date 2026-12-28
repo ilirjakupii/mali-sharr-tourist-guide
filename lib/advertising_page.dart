@@ -92,7 +92,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.code == 'permission-denied'
             ? AppText.tr("Nuk ke leje për këtë veprim. Kontrollo Firestore Rules.", "You do not have permission for this action. Check Firestore Rules.", "Немате дозвола за ова дејство. Проверете ги Firestore Rules.")
-            : 'Gabim gjatë ruajtjes: ${e.code}')),
+            : '${AppText.tr("Gabim gjatë ruajtjes", "Save error", "Грешка при зачувување")}: ${e.code}')),
       );
     } catch (_) {
       if (!mounted) return;
@@ -220,7 +220,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
               children: [
                 for (final days in [30, 90, 180])
                   ChoiceChip(
-                    label: Text('$days ditë'),
+                    label: Text('$days ${AppText.tr("ditë", "days", "дена")}'),
                     selected: _days == days,
                     onSelected: (_) => setState(() => _days = days),
                   ),
