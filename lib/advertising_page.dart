@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 const _forest = Color(0xFF174C3B);
 const _leaf = Color(0xFF3F8064);
@@ -35,41 +37,68 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
     super.dispose();
   }
 
-  void _submitInterest() {
+  Future<void> _submitInterest() async {
     if (_name.text.trim().isEmpty ||
         _phone.text.trim().isEmpty ||
         _description.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Plotëso emrin, përshkrimin dhe telefonin e biznesit.'),
-        ),
+        const SnackBar(content: Text('Plotëso emrin, përshkrimin dhe telefonin e biznesit.')),
       );
       return;
     }
-
-    final plan = _paymentType == 'monthly'
-        ? 'Abonim mujor'
-        : 'Pagesë njëherëshe – $_days ditë';
-
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Profili u plotësua'),
-        content: Text(
-          'Të dhënat e biznesit “${_name.text.trim()}” janë gati për shqyrtim.\n\n'
-          'Kategoria: $_category\n'
-          'Plani i zgjedhur: $plan\n\n'
-          'Ky është demonstrim: të dhënat ende nuk ruhen në server dhe '
-          'nuk është kryer pagesë.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Mbyll'),
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Së pari krijo llogari ose hyr në llogari.')),
+      );
+      return;
+    }
+    try {
+      await FirebaseFirestore.instance.collection('businesses').add({
+        'ownerId': user.uid,
+        'businessName': _name.text.trim(),
+        'category': _category,
+        'description': _description.text.trim(),
+        'phone': _phone.text.trim(),
+        'email': _email.text.trim(),
+        'address': _address.text.trim(),
+        'website': _website.text.trim(),
+        'social': _social.text.trim(),
+        'photoUrl': _photoUrl.text.trim(),
+        'paymentPlan': _paymentType,
+        'durationDays': _paymentType == 'monthly' ? null : _days,
+        'status': 'pending',
+        'paymentStatus': 'unpaid',
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      if (!mounted) return;
+      showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Kërkesa u dërgua'),
+          content: const Text(
+            'Profili i biznesit u ruajt dhe pret shqyrtimin nga administratori. '
+            'Reklama nuk do të publikohet derisa të miratohet dhe të konfirmohet pagesa. '
+            'Pagesa online nuk është aktivizuar ende.',
           ),
-        ],
-      ),
-    );
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Mbyll')),
+          ],
+        ),
+      );
+    } on FirebaseException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.code == 'permission-denied'
+            ? 'Nuk ke leje për këtë veprim. Kontrollo Firestore Rules.'
+            : 'Gabim gjatë ruajtjes: ${e.code}')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nuk u ruajt kërkesa. Provo përsëri.')),
+      );
+    }
   }
 
   InputDecoration _decoration(String label, IconData icon) => InputDecoration(
