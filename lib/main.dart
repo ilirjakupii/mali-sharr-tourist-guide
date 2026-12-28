@@ -42,10 +42,10 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int tab = 0;
-  String language = AppText.tr("Shqip", "Albanian", "Албански");
+  String language = AppText.language;
   final search = TextEditingController();
 
-  final categories = const [
+  List<(IconData, String)> get categories => [
     (Icons.landscape_outlined, AppText.tr("Natyra", "Nature", "Природа")),
     (Icons.hiking, AppText.tr("Shtigjet", "Trails", "Патеки")),
     (Icons.restaurant_outlined, AppText.tr("Ushqimi", "Food", "Храна")),
@@ -72,7 +72,7 @@ class _MainScreenState extends State<MainScreen> {
         onDestinationSelected: (v) => setState(() => tab = v),
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFDDEBE2),
-        destinations: const [
+        destinations: [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: AppText.tr("Kryefaqja", "Home", "Почетна")),
           NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: AppText.tr("Eksploro", "Explore", "Истражи")),
           NavigationDestination(icon: Icon(Icons.bookmark_border), selectedIcon: Icon(Icons.bookmark), label: AppText.tr("Të ruajtura", "Saved", "Зачувани")),
@@ -135,7 +135,7 @@ class _MainScreenState extends State<MainScreen> {
           sliver: SliverToBoxAdapter(child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(AppText.tr("Eksploro zonën", "Explore the area", "Истражете ја областа"), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
+              Text(AppText.tr("Eksploro zonën", "Explore the area", "Истражете ја областа"), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
               TextButton(onPressed: () => setState(() => tab = 1), child: const Text(AppText.tr("Shiko të gjitha", "See all", "Види сè"))),
             ],
           )),
@@ -307,7 +307,7 @@ class _MainScreenState extends State<MainScreen> {
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: forest),
                 onPressed: () => setState(() => tab = 1),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [Text(AppText.tr("Fillo eksplorimin", "Start exploring", "Започнете со истражување")), SizedBox(width: 8), Icon(Icons.arrow_forward, size: 17)]),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [Text(AppText.tr("Fillo eksplorimin", "Start exploring", "Започнете со истражување")), SizedBox(width: 8), Icon(Icons.arrow_forward, size: 17)]),
               ),
             ]),
           ),
@@ -375,7 +375,7 @@ class _MainScreenState extends State<MainScreen> {
     final filtered = items.where((e) => e.$1.toLowerCase().contains(search.text.toLowerCase())).toList();
     return Column(children: [
       Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 12), child: Row(children: [
-        const Expanded(child: Text(AppText.tr("Eksploro", "Explore", "Истражи"), style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: forest))),
+        Expanded(child: Text(AppText.tr("Eksploro", "Explore", "Истражи"), style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: forest))),
         IconButton(onPressed: _chooseLanguage, icon: const Icon(Icons.language)),
       ])),
       Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: TextField(
@@ -446,7 +446,7 @@ class _MainScreenState extends State<MainScreen> {
         elevation: 0,
         color: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        child: const Column(
+        child: Column(
           children: [
             ListTile(
               leading: CircleAvatar(
@@ -512,8 +512,8 @@ class _MainScreenState extends State<MainScreen> {
 
   void _chooseLanguage() {
     showModalBottomSheet(context: context, builder: (ctx) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const Padding(padding: EdgeInsets.all(18), child: Text(AppText.tr("Zgjidh gjuhën", "Choose language", "Изберете јазик"), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19))),
-      for (final l in [AppText.tr("Shqip", "Albanian", "Албански"), 'English', 'Македонски'])
+      Padding(padding: const EdgeInsets.all(18), child: Text(AppText.tr("Zgjidh gjuhën", "Choose language", "Изберете јазик"), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19))),
+      for (final l in ['Shqip', 'English', 'Македонски'])
         ListTile(title: Text(l), trailing: language == l ? const Icon(Icons.check, color: leaf) : null, onTap: () { AppText.language = l; setState(() => language = l); Navigator.pop(ctx); }),
       const SizedBox(height: 8),
     ])));
