@@ -13,41 +13,92 @@ class AdvertisingPage extends StatefulWidget {
 class _AdvertisingPageState extends State<AdvertisingPage> {
   String _paymentType = 'one_time';
   int _days = 30;
-  final _businessName = TextEditingController();
-  final _contact = TextEditingController();
+  String _category = 'Restorant / Kafene';
+
+  final _name = TextEditingController();
+  final _description = TextEditingController();
+  final _phone = TextEditingController();
+  final _email = TextEditingController();
+  final _address = TextEditingController();
+  final _website = TextEditingController();
+  final _social = TextEditingController();
+  final _photoUrl = TextEditingController();
 
   @override
   void dispose() {
-    _businessName.dispose();
-    _contact.dispose();
+    for (final controller in [
+      _name, _description, _phone, _email, _address,
+      _website, _social, _photoUrl,
+    ]) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
-  void _showDemoNotice() {
-    if (_businessName.text.trim().isEmpty || _contact.text.trim().isEmpty) {
+  void _submitInterest() {
+    if (_name.text.trim().isEmpty ||
+        _phone.text.trim().isEmpty ||
+        _description.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Plotëso emrin e biznesit dhe kontaktin.')),
+        const SnackBar(
+          content: Text('Plotëso emrin, përshkrimin dhe telefonin e biznesit.'),
+        ),
       );
       return;
     }
 
+    final plan = _paymentType == 'monthly'
+        ? 'Abonim mujor'
+        : 'Pagesë njëherëshe – $_days ditë';
+
     showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Faza e parë e reklamimit'),
-        content: const Text(
-          'Kërkesa u përgatit në demonstrim. Pagesat online, aktivizimi automatik '
-          'dhe abonimet mujore do të lidhen pasi të konfigurohet sistemi i pagesave.',
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Profili u plotësua'),
+        content: Text(
+          'Të dhënat e biznesit “${_name.text.trim()}” janë gati për shqyrtim.\n\n'
+          'Kategoria: $_category\n'
+          'Plani i zgjedhur: $plan\n\n'
+          'Ky është demonstrim: të dhënat ende nuk ruhen në server dhe '
+          'nuk është kryer pagesë.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Në rregull'),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Mbyll'),
           ),
         ],
       ),
     );
   }
+
+  InputDecoration _decoration(String label, IconData icon) => InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon),
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+      );
+
+  Widget _field(
+    TextEditingController controller,
+    String label,
+    IconData icon, {
+    int lines = 1,
+    TextInputType keyboard = TextInputType.text,
+  }) =>
+      Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: TextField(
+          controller: controller,
+          maxLines: lines,
+          keyboardType: keyboard,
+          decoration: _decoration(label, icon),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +113,6 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
               borderRadius: BorderRadius.circular(22),
               gradient: const LinearGradient(
                 colors: [_forest, Color(0xFF397A61)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
               ),
             ),
             child: const Column(
@@ -82,7 +131,7 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
                 ),
                 SizedBox(height: 7),
                 Text(
-                  'Promovo shërbimet e tua para vizitorëve të zonës.',
+                  'Krijo profilin e biznesit dhe zgjidh mënyrën e reklamimit.',
                   style: TextStyle(color: Colors.white70, fontSize: 14),
                 ),
               ],
@@ -90,45 +139,67 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
           ),
           const SizedBox(height: 22),
           const Text(
-            'Zgjidh mënyrën e reklamimit',
+            '1. Të dhënat e biznesit',
+            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: _forest),
+          ),
+          const SizedBox(height: 12),
+          _field(_name, 'Emri i biznesit *', Icons.store_outlined),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: DropdownButtonFormField<String>(
+              value: _category,
+              decoration: _decoration('Kategoria', Icons.category_outlined),
+              items: const [
+                'Restorant / Kafene',
+                'Akomodim',
+                'Dyqan / Zeje',
+                'Transport',
+                'Aktivitete turistike',
+                'Tjetër',
+              ].map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
+              onChanged: (value) {
+                if (value != null) setState(() => _category = value);
+              },
+            ),
+          ),
+          _field(_description, 'Përshkrimi i biznesit *', Icons.description_outlined, lines: 3),
+          _field(_phone, 'Telefoni i kontaktit *', Icons.phone_outlined, keyboard: TextInputType.phone),
+          _field(_email, 'Email', Icons.email_outlined, keyboard: TextInputType.emailAddress),
+          _field(_address, 'Adresa / Lokacioni', Icons.location_on_outlined),
+          _field(_website, 'Uebfaqja (opsionale)', Icons.language),
+          _field(_social, 'Facebook / Instagram', Icons.share_outlined),
+          _field(_photoUrl, 'Lidhja e fotos ose logos (opsionale)', Icons.image_outlined),
+          const SizedBox(height: 10),
+          const Text(
+            '2. Zgjidh mënyrën e reklamimit',
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: _forest),
           ),
           const SizedBox(height: 12),
           _planCard(
             value: 'one_time',
             title: 'Pagesë njëherëshe',
-            subtitle: 'Paguaj një herë për periudhën e zgjedhur.',
+            subtitle: '30, 90 ose 180 ditë. Pagesë vetëm një herë.',
             icon: Icons.calendar_month_outlined,
           ),
           if (_paymentType == 'one_time') ...[
             const SizedBox(height: 10),
             const Text('Kohëzgjatja e reklamës', style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            Row(
+            Wrap(
+              spacing: 8,
               children: [
                 for (final days in [30, 90, 180])
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 7),
-                      child: ChoiceChip(
-                        label: Text('$days ditë'),
-                        selected: _days == days,
-                        onSelected: (_) => setState(() => _days = days),
-                        selectedColor: const Color(0xFFDDEBE2),
-                        labelStyle: TextStyle(
-                          color: _days == days ? _forest : Colors.black87,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
+                  ChoiceChip(
+                    label: Text('$days ditë'),
+                    selected: _days == days,
+                    onSelected: (_) => setState(() => _days = days),
                   ),
               ],
             ),
             const Padding(
-              padding: EdgeInsets.only(top: 5, bottom: 14),
+              padding: EdgeInsets.only(top: 8, bottom: 14),
               child: Text(
-                'Reklama përfundon automatikisht në fund të periudhës. '
-                'Pronari mund ta rinovojë kur të dëshirojë.',
+                'Reklama çaktivizohet kur përfundon periudha. Pronari mund ta rinovojë.',
                 style: TextStyle(color: Colors.black54, height: 1.4, fontSize: 13),
               ),
             ),
@@ -143,55 +214,25 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
             const Padding(
               padding: EdgeInsets.only(top: 10, bottom: 14),
               child: Text(
-                'Abonimi vazhdon çdo muaj derisa të anulohet. '
-                'Pas anulimit, reklama mbetet aktive deri në fund të periudhës së paguar.',
+                'Vazhdon çdo muaj derisa të anulohet. Reklama mbetet aktive deri në fund të periudhës së paguar.',
                 style: TextStyle(color: Colors.black54, height: 1.4, fontSize: 13),
               ),
             ),
-          const SizedBox(height: 12),
-          const Text(
-            'Të dhënat e biznesit',
-            style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: _forest),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _businessName,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: 'Emri i biznesit',
-              prefixIcon: const Icon(Icons.store_outlined),
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-            ),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            controller: _contact,
-            keyboardType: TextInputType.phone,
-            decoration: InputDecoration(
-              labelText: 'Telefoni ose emaili i kontaktit',
-              prefixIcon: const Icon(Icons.contact_phone_outlined),
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-            ),
-          ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           FilledButton.icon(
-            onPressed: _showDemoNotice,
+            onPressed: _submitInterest,
             style: FilledButton.styleFrom(
               backgroundColor: _forest,
               padding: const EdgeInsets.symmetric(vertical: 15),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             icon: const Icon(Icons.campaign_outlined),
-            label: const Text('Paraqit interesimin'),
+            label: const Text('Përgatit kërkesën për reklamim'),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           const Text(
-            'Shënim: kjo është ndërfaqja fillestare. Pagesat reale dhe rinovimi automatik '
-            'nuk janë aktivizuar ende.',
+            'Shënim: ky formular është prototip. Ruajtja e profileve, ngarkimi i fotove, '
+            'pagesat reale dhe abonimet kërkojnë lidhjen e databazës dhe sistemit të pagesave.',
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.black54, fontSize: 12, height: 1.4),
           ),
