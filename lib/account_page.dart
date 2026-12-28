@@ -222,7 +222,7 @@ class _AccountPageState extends State<AccountPage> {
         Text(AppText.tr("Fotografia e profilit", "Profile photo", "Профилна фотографија"), textAlign: TextAlign.center,
           style: TextStyle(color: Colors.black54)),
         const SizedBox(height: 24),
-        const Text(AppText.tr("Profili im", "My profile", "Мој профил"), style: TextStyle(
+        Text(AppText.tr("Profili im", "My profile", "Мој профил"), style: TextStyle(
           fontSize: 23, fontWeight: FontWeight.bold, color: _accountForest)),
         const SizedBox(height: 14),
         TextField(
@@ -253,13 +253,13 @@ class _AccountPageState extends State<AccountPage> {
         OutlinedButton.icon(
           onPressed: () => Navigator.of(context).pop(true),
           icon: const Icon(Icons.home_outlined),
-          label: const Text(AppText.tr("Kthehu te aplikacioni", "Back to app", "Назад кон апликацијата")),
+          label: Text(AppText.tr("Kthehu te aplikacioni", "Back to app", "Назад кон апликацијата")),
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _busy ? null : _signOut,
           icon: const Icon(Icons.logout),
-          label: const Text(AppText.tr("Dil nga llogaria", "Sign out", "Одјави се")),
+          label: Text(AppText.tr("Dil nga llogaria", "Sign out", "Одјави се")),
         ),
       ],
     );
@@ -277,10 +277,10 @@ class _AccountPageState extends State<AccountPage> {
               children: [
                 const Icon(Icons.account_circle_outlined, size: 72, color: _accountForest),
                 const SizedBox(height: 10),
-                const Text(AppText.tr("Mirë se vjen!", "Welcome!", "Добредојдовте!"), textAlign: TextAlign.center,
+                Text(AppText.tr("Mirë se vjen!", "Welcome!", "Добредојдовте!"), textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: _accountForest)),
                 const SizedBox(height: 6),
-                const Text(AppText.tr("Krijo llogari ose hyr për të ruajtur vendet e preferuara.", "Create an account or sign in to save your favourite places.", "Креирајте сметка или најавете се за да ги зачувате омилените места."),
+                Text(AppText.tr("Krijo llogari ose hyr për të ruajtur vendet e preferuara.", "Create an account or sign in to save your favourite places.", "Креирајте сметка или најавете се за да ги зачувате омилените места."),
                   textAlign: TextAlign.center, style: TextStyle(color: Colors.black54)),
                 const SizedBox(height: 24),
                 SegmentedButton<bool>(
