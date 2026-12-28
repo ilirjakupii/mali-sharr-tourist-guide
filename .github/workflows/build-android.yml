@@ -28,7 +28,7 @@ jobs:
         run: dart run flutter_launcher_icons
       - name: Work around Android Lint failure in image_picker
         run: |
-          cat >> android/build.gradle <<'EOF'
+          cat >> android/build.gradle.kts <<'EOF'
 
           subprojects {
               tasks.configureEach {
