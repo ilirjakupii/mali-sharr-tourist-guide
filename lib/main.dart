@@ -300,7 +300,7 @@ class _MainScreenState extends State<MainScreen> {
                 child: Text(AppText.tr("MIRË SE VJEN", "WELCOME", "ДОБРЕДОЈДОВТЕ"), style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.8)),
               ),
               const Spacer(),
-              const Text('Zbulo bukurinë\ne Malit Sharr', style: TextStyle(color: Colors.white, fontSize: 30, height: 1.12, fontWeight: FontWeight.w900)),
+              Text(AppText.tr("Zbulo bukurinë\ne Malit Sharr", "Discover the beauty\nof the Sharr Mountains", "Откријте ја убавината\nна Шар Планина"), style: TextStyle(color: Colors.white, fontSize: 30, height: 1.12, fontWeight: FontWeight.w900)),
               const SizedBox(height: 9),
               Text(AppText.tr("Novo Sellë • Natyrë • Aventurë", "Novo Selo • Nature • Adventure", "Ново Село • Природа • Авантура"), style: TextStyle(color: Colors.white, fontSize: 13)),
               const SizedBox(height: 16),
@@ -366,7 +366,7 @@ class _MainScreenState extends State<MainScreen> {
 
   Widget _explore() {
     final items = [
-      ('Liqeni i Bardhë', 'Peizazh alpin', Icons.water),
+      ('Liqeni i Bardhë', AppText.tr("Peizazh alpin", "Alpine landscape", "Алпски пејзаж"), Icons.water),
       ('Novo Sellë', AppText.tr("Fshat malor", "Mountain village", "Планинско село"), Icons.cottage_outlined),
       ('Lumi i fshatit', AppText.tr("Natyrë dhe relaks", "Nature and relaxation", "Природа и релаксација"), Icons.waves),
       ('Shtigjet malore', AppText.tr("Ecje dhe aventura", "Hiking and adventure", "Пешачење и авантури"), Icons.hiking),
