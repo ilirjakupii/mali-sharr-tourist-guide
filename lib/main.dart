@@ -136,7 +136,7 @@ class _MainScreenState extends State<MainScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(AppText.tr("Eksploro zonën", "Explore the area", "Истражете ја областа"), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
-              TextButton(onPressed: () => setState(() => tab = 1), child: const Text(AppText.tr("Shiko të gjitha", "See all", "Види сè"))),
+              TextButton(onPressed: () => setState(() => tab = 1), child: Text(AppText.tr("Shiko të gjitha", "See all", "Види сè"))),
             ],
           )),
         ),
@@ -154,7 +154,7 @@ class _MainScreenState extends State<MainScreen> {
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-          sliver: SliverToBoxAdapter(child: const Text(AppText.tr("Vendet që duhen vizituar", "Places to visit", "Места за посета"), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF20342B)))),
+          sliver: SliverToBoxAdapter(child: Text(AppText.tr("Vendet që duhen vizituar", "Places to visit", "Места за посета"), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF20342B)))),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
@@ -297,12 +297,12 @@ class _MainScreenState extends State<MainScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                 decoration: BoxDecoration(color: Colors.white.withOpacity(.17), borderRadius: BorderRadius.circular(30)),
-                child: const Text(AppText.tr("MIRË SE VJEN", "WELCOME", "ДОБРЕДОЈДОВТЕ"), style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.8)),
+                child: Text(AppText.tr("MIRË SE VJEN", "WELCOME", "ДОБРЕДОЈДОВТЕ"), style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 1.8)),
               ),
               const Spacer(),
               const Text('Zbulo bukurinë\ne Malit Sharr', style: TextStyle(color: Colors.white, fontSize: 30, height: 1.12, fontWeight: FontWeight.w900)),
               const SizedBox(height: 9),
-              const Text(AppText.tr("Novo Sellë • Natyrë • Aventurë", "Novo Selo • Nature • Adventure", "Ново Село • Природа • Авантура"), style: TextStyle(color: Colors.white, fontSize: 13)),
+              Text(AppText.tr("Novo Sellë • Natyrë • Aventurë", "Novo Selo • Nature • Adventure", "Ново Село • Природа • Авантура"), style: TextStyle(color: Colors.white, fontSize: 13)),
               const SizedBox(height: 16),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: forest),
@@ -425,7 +425,7 @@ class _MainScreenState extends State<MainScreen> {
         ),
       ),
       const SizedBox(height: 26),
-      const Text(AppText.tr("Rreth aplikacionit", "About the app", "За апликацијата"), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: forest)),
+      Text(AppText.tr("Rreth aplikacionit", "About the app", "За апликацијата"), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: forest)),
       const SizedBox(height: 9),
       Card(
         elevation: 0,
@@ -440,7 +440,7 @@ class _MainScreenState extends State<MainScreen> {
         ),
       ),
       const SizedBox(height: 22),
-      const Text(AppText.tr("Informacioni i zhvilluesit", "Developer information", "Информации за развивачот"), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: forest)),
+      Text(AppText.tr("Informacioni i zhvilluesit", "Developer information", "Информации за развивачот"), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: forest)),
       const SizedBox(height: 9),
       Card(
         elevation: 0,
@@ -505,7 +505,7 @@ class _MainScreenState extends State<MainScreen> {
         const SizedBox(height: 16),
         Text(description, style: const TextStyle(fontSize: 16, height: 1.5)),
         const SizedBox(height: 24),
-        FilledButton.icon(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(AppText.tr("Navigimi do të aktivizohet në versionin vijues.", "Navigation will be enabled in a future version.", "Навигацијата ќе биде овозможена во следната верзија.")))), icon: const Icon(Icons.directions), label: const Text(AppText.tr("Si të shkoj atje", "How to get there", "Како да стигнете"))),
+        FilledButton.icon(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppText.tr("Navigimi do të aktivizohet në versionin vijues.", "Navigation will be enabled in a future version.", "Навигацијата ќе биде овозможена во следната верзија.")))), icon: const Icon(Icons.directions), label: Text(AppText.tr("Si të shkoj atje", "How to get there", "Како да стигнете"))),
       ]),
     )));
   }
