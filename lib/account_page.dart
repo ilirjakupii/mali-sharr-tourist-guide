@@ -52,8 +52,7 @@ class _AccountPageState extends State<AccountPage> {
           'createdAt': FieldValue.serverTimestamp(),
         });
         if (mounted) {
-          setState(() {});
-          _message('Llogaria u krijua me sukses. Mirë se erdhe!');
+          Navigator.of(context).pop(true);
         }
       } else {
         await auth.signInWithEmailAndPassword(
@@ -61,8 +60,7 @@ class _AccountPageState extends State<AccountPage> {
           password: _password.text,
         );
         if (mounted) {
-          setState(() {});
-          _message('U kyçe me sukses.');
+          Navigator.of(context).pop(true);
         }
       }
     } on FirebaseAuthException catch (e) {
@@ -96,7 +94,10 @@ class _AccountPageState extends State<AccountPage> {
 
   Future<void> _signOut() async {
     await FirebaseAuth.instance.signOut();
-    if (mounted) _message('Dole nga llogaria.');
+    if (mounted) {
+      setState(() {});
+      _message('Dole nga llogaria.');
+    }
   }
 
   InputDecoration _decoration(String label, IconData icon) => InputDecoration(
@@ -122,7 +123,23 @@ class _AccountPageState extends State<AccountPage> {
                 const SizedBox(height: 6),
                 Text(user.email ?? ''),
                 const SizedBox(height: 22),
-                FilledButton.icon(onPressed: _signOut, icon: const Icon(Icons.logout), label: const Text('Dil nga llogaria')),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    icon: const Icon(Icons.home_outlined),
+                    label: const Text('Kthehu te aplikacioni'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _signOut,
+                    icon: const Icon(Icons.logout),
+                    label: const Text('Dil nga llogaria'),
+                  ),
+                ),
               ]),
             ))
           : ListView(
