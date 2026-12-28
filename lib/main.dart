@@ -83,10 +83,14 @@ class _MainScreenState extends State<MainScreen> {
           sliver: SliverToBoxAdapter(
             child: Row(
               children: [
-                Container(
-                  height: 44, width: 44,
-                  decoration: BoxDecoration(color: forest, borderRadius: BorderRadius.circular(14)),
-                  child: const Icon(Icons.terrain, color: Colors.white, size: 27),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.asset(
+                    'Media/app_logo.png',
+                    height: 44,
+                    width: 44,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 const SizedBox(width: 11),
                 const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -387,7 +391,7 @@ class _MainScreenState extends State<MainScreen> {
 
   Widget _info() => ListView(padding: const EdgeInsets.all(20), children: [
     const SizedBox(height: 20),
-    const Icon(Icons.terrain, size: 64, color: forest),
+    Center(child: ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.asset('Media/app_logo.png', width: 112, height: 112, fit: BoxFit.cover))),
     const SizedBox(height: 12),
     const Center(child: Text('Mali Sharr', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: forest))),
     const Center(child: Text('Udhërrëfyes turistik për Novo Sellën dhe Malin Sharr')),
