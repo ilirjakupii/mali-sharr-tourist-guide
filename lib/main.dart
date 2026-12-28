@@ -395,15 +395,84 @@ class _MainScreenState extends State<MainScreen> {
 
   Widget _saved() => _emptyPage(Icons.bookmark_outline, 'Vendet e ruajtura', 'Ruaj vendet që dëshiron t’i vizitosh dhe gjeji këtu.');
 
-  Widget _info() => ListView(padding: const EdgeInsets.all(20), children: [
-    const SizedBox(height: 20),
-    Center(child: ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.asset('Media/app_logo.png', width: 112, height: 112, fit: BoxFit.cover))),
-    const SizedBox(height: 12),
-    const Center(child: Text('Mali Sharr', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: forest))),
-    const Center(child: Text('Udhërrëfyes turistik për Novo Sellën dhe Malin Sharr')),
-    const SizedBox(height: 28),
-    _infoTile(Icons.contact_support_outlined, 'Rreth aplikacionit', 'Versioni fillestar për demonstrim.'),
-  ]);
+  Widget _info() => ListView(
+    padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+    children: [
+      const SizedBox(height: 8),
+      Center(
+        child: Container(
+          padding: const EdgeInsets.all(5),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(27),
+            boxShadow: [BoxShadow(color: forest.withOpacity(.08), blurRadius: 18, offset: const Offset(0, 7))],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Image.asset('Media/app_logo.png', width: 112, height: 112, fit: BoxFit.cover),
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      const Center(child: Text('Mali Sharr', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: forest))),
+      const SizedBox(height: 5),
+      const Center(
+        child: Text(
+          'Udhërrëfyes turistik për Novo Sellën dhe Malin Sharr',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.black54, fontSize: 13),
+        ),
+      ),
+      const SizedBox(height: 26),
+      const Text('Rreth aplikacionit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: forest)),
+      const SizedBox(height: 9),
+      Card(
+        elevation: 0,
+        color: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        child: const Padding(
+          padding: EdgeInsets.all(17),
+          child: Text(
+            'Mali Sharr është një udhërrëfyes turistik digjital që ndihmon vizitorët të zbulojnë bukuritë natyrore, vendet interesante dhe përvojat lokale në Novo Sellë dhe në Malin Sharr. Aplikacioni synon të lidhë turistët me natyrën, kulturën dhe bizneset e zonës, duke i mbledhur informacionet kryesore në një vend.',
+            style: TextStyle(fontSize: 14, height: 1.55, color: Color(0xFF405047)),
+          ),
+        ),
+      ),
+      const SizedBox(height: 22),
+      const Text('Informacioni i zhvilluesit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: forest)),
+      const SizedBox(height: 9),
+      Card(
+        elevation: 0,
+        color: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        child: const Column(
+          children: [
+            ListTile(
+              leading: CircleAvatar(
+                backgroundColor: Color(0xFFE5EFE7),
+                child: Icon(Icons.person_outline, color: forest),
+              ),
+              title: Text('Zhvilluesi', style: TextStyle(fontSize: 12, color: Colors.black54)),
+              subtitle: Text('Ilir Jakupi', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
+            ),
+            Divider(height: 1, indent: 16, endIndent: 16),
+            ListTile(
+              leading: CircleAvatar(
+                backgroundColor: Color(0xFFE5EFE7),
+                child: Icon(Icons.phone_android, color: forest),
+              ),
+              title: Text('Aplikacioni', style: TextStyle(fontSize: 12, color: Colors.black54)),
+              subtitle: Text('Mali Sharr – Guida Turistike', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF20342B))),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 18),
+      const Center(
+        child: Text('© Mali Sharr', style: TextStyle(fontSize: 11, color: Colors.black45, letterSpacing: .5)),
+      ),
+    ],
+  );
 
   Widget _emptyPage(IconData icon, String title, String message) => Center(child: Padding(
     padding: const EdgeInsets.all(30),
