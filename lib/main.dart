@@ -116,6 +116,10 @@ class _MainScreenState extends State<MainScreen> {
           sliver: SliverToBoxAdapter(child: _advertiseCard()),
         ),
         SliverPadding(
+          padding: const EdgeInsets.fromLTRB(18, 20, 18, 0),
+          sliver: SliverToBoxAdapter(child: _quickAccess()),
+        ),
+        SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
           sliver: SliverToBoxAdapter(child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -153,6 +157,83 @@ class _MainScreenState extends State<MainScreen> {
         ),
       ],
     );
+  }
+
+  Widget _quickAccess() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.only(left: 2, bottom: 12),
+          child: Text('Qasje të shpejtë', style: TextStyle(
+            fontSize: 19, fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
+        ),
+        Row(children: [
+          Expanded(child: _quickAction(
+            icon: Icons.map_outlined, title: 'Harta turistike',
+            subtitle: 'Zbulo zonën', onTap: () => _featurePage(
+              'Harta turistike', Icons.map_outlined,
+              'Harta interaktive e Malit Sharr do të aktivizohet në një përditësim të ardhshëm.'))),
+          const SizedBox(width: 10),
+          Expanded(child: _quickAction(
+            icon: Icons.photo_library_outlined, title: 'Galeria',
+            subtitle: 'Foto nga zona', onTap: () => _featurePage(
+              'Galeria', Icons.photo_library_outlined,
+              'Galeria fotografike po përgatitet. Fotografitë e vendeve turistike do të shfaqen këtu.'))),
+          const SizedBox(width: 10),
+          Expanded(child: _quickAction(
+            icon: Icons.language, title: 'Gjuha',
+            subtitle: language, onTap: _chooseLanguage)),
+        ]),
+      ],
+    );
+  }
+
+  Widget _quickAction({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          height: 112,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFE5EAE3)),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 39, height: 39,
+                decoration: BoxDecoration(color: const Color(0xFFE7F0E9), borderRadius: BorderRadius.circular(13)),
+                child: Icon(icon, color: forest, size: 22),
+              ),
+              const SizedBox(height: 8),
+              Text(title, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF20342B))),
+              const SizedBox(height: 3),
+              Text(subtitle, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 9, color: Colors.black54)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _featurePage(String title, IconData icon, String message) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: _emptyPage(icon, title, message),
+    )));
   }
 
   Widget _advertiseCard() {
@@ -311,9 +392,6 @@ class _MainScreenState extends State<MainScreen> {
     const Center(child: Text('Mali Sharr', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: forest))),
     const Center(child: Text('Udhërrëfyes turistik për Novo Sellën dhe Malin Sharr')),
     const SizedBox(height: 28),
-    _infoTile(Icons.map_outlined, 'Harta turistike', 'Harta interaktive do të shtohet në versionin vijues.'),
-    _infoTile(Icons.translate, 'Gjuha', 'Gjuha aktuale: $language', onTap: _chooseLanguage),
-    _infoTile(Icons.photo_library_outlined, 'Galeria', 'Fotografitë e vendeve do të shtohen në galeri.'),
     _infoTile(Icons.contact_support_outlined, 'Rreth aplikacionit', 'Versioni fillestar për demonstrim.'),
   ]);
 
