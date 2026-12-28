@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'advertising_page.dart';
+import 'account_page.dart';
 
 void main() => runApp(const MaliSharrApp());
 
@@ -97,6 +98,11 @@ class _MainScreenState extends State<MainScreen> {
                   icon: const Icon(Icons.language, color: forest),
                   tooltip: 'Gjuha',
                 ),
+                IconButton(
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AccountPage())),
+                  icon: const Icon(Icons.account_circle_outlined, color: forest, size: 28),
+                  tooltip: 'Llogaria ime',
+                ),
               ],
             ),
           ),
@@ -104,6 +110,10 @@ class _MainScreenState extends State<MainScreen> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
           sliver: SliverToBoxAdapter(child: _hero()),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+          sliver: SliverToBoxAdapter(child: _advertiseCard()),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
@@ -142,6 +152,35 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _advertiseCard() {
+    return Card(
+      elevation: 0,
+      color: const Color(0xFFE5EFE7),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvertisingPage())),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(children: [
+            Container(
+              width: 48, height: 48,
+              decoration: BoxDecoration(color: forest, borderRadius: BorderRadius.circular(15)),
+              child: const Icon(Icons.storefront_outlined, color: Colors.white, size: 26),
+            ),
+            const SizedBox(width: 13),
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Reklamo biznesin tënd', style: TextStyle(color: forest, fontWeight: FontWeight.w900, fontSize: 15)),
+              SizedBox(height: 4),
+              Text('Promovo biznesin te vizitorët e Malit Sharr.', style: TextStyle(color: Colors.black54, fontSize: 12)),
+            ])),
+            const Icon(Icons.arrow_forward_ios, color: forest, size: 17),
+          ]),
+        ),
+      ),
     );
   }
 
@@ -275,7 +314,6 @@ class _MainScreenState extends State<MainScreen> {
     _infoTile(Icons.map_outlined, 'Harta turistike', 'Harta interaktive do të shtohet në versionin vijues.'),
     _infoTile(Icons.translate, 'Gjuha', 'Gjuha aktuale: $language', onTap: _chooseLanguage),
     _infoTile(Icons.photo_library_outlined, 'Galeria', 'Fotografitë e vendeve do të shtohen në galeri.'),
-    _infoTile(Icons.campaign_outlined, 'Reklamo biznesin tënd', 'Promovo biznesin me pagesë njëherëshe ose abonim mujor.', onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvertisingPage()))),
     _infoTile(Icons.contact_support_outlined, 'Rreth aplikacionit', 'Versioni fillestar për demonstrim.'),
   ]);
 
