@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'advertising_page.dart';
 import 'account_page.dart';
 
-void main() => runApp(const MaliSharrApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(const MaliSharrApp());
+}
 
 const forest = Color(0xFF174C3B);
 const leaf = Color(0xFF3F8064);
