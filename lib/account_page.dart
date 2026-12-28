@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'app_text.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -42,8 +43,8 @@ class _AccountPageState extends State<AccountPage> {
     if (_email.text.trim().isEmpty || _password.text.length < 6 ||
         (_createAccount && _name.text.trim().isEmpty)) {
       _message(_createAccount
-          ? 'Plotëso emrin, emailin dhe një fjalëkalim me së paku 6 karaktere.'
-          : 'Shkruaj emailin dhe fjalëkalimin (minimumi 6 karaktere).');
+          ? AppText.tr("Plotëso emrin, emailin dhe një fjalëkalim me së paku 6 karaktere.", "Enter your name, email and a password of at least 6 characters.", "Внесете име, е-пошта и лозинка од најмалку 6 знаци.")
+          : AppText.tr("Shkruaj emailin dhe fjalëkalimin (minimumi 6 karaktere).", "Enter your email and password (at least 6 characters).", "Внесете е-пошта и лозинка (најмалку 6 знаци)."));
       return;
     }
     setState(() => _busy = true);
@@ -74,7 +75,7 @@ class _AccountPageState extends State<AccountPage> {
     } on FirebaseAuthException catch (e) {
       _message(_authError(e.code));
     } catch (_) {
-      _message('Ndodhi një gabim. Kontrollo lidhjen dhe konfigurimin e Firebase.');
+      _message(AppText.tr("Ndodhi një gabim. Kontrollo lidhjen dhe konfigurimin e Firebase.", "An error occurred. Check your connection and Firebase configuration.", "Настана грешка. Проверете ја врската и конфигурацијата на Firebase."));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -85,7 +86,7 @@ class _AccountPageState extends State<AccountPage> {
     final name = _profileName.text.trim();
     if (user == null) return;
     if (name.isEmpty) {
-      _message('Shkruaj emrin dhe mbiemrin.');
+      _message(AppText.tr("Shkruaj emrin dhe mbiemrin.", "Enter your full name.", "Внесете име и презиме."));
       return;
     }
     setState(() => _busy = true);
@@ -98,10 +99,10 @@ class _AccountPageState extends State<AccountPage> {
       await user.reload();
       if (mounted) {
         setState(() {});
-        _message('Emri u ndryshua me sukses.');
+        _message(AppText.tr("Emri u ndryshua me sukses.", "Name updated successfully.", "Името е успешно променето."));
       }
     } catch (_) {
-      _message('Nuk u ruajt emri. Provo përsëri.');
+      _message(AppText.tr("Nuk u ruajt emri. Provo përsëri.", "Name could not be saved. Try again.", "Името не беше зачувано. Обидете се повторно."));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -133,14 +134,14 @@ class _AccountPageState extends State<AccountPage> {
       await user.reload();
       if (mounted) {
         setState(() {});
-        _message('Fotografia e profilit u ndryshua.');
+        _message(AppText.tr("Fotografia e profilit u ndryshua.", "Profile photo updated.", "Профилната фотографија е променета."));
       }
     } on FirebaseException catch (e) {
       _message(e.code == 'unauthorized'
-          ? 'Firebase Storage nuk lejon ngarkimin. Kontrollo Storage Rules.'
-          : 'Fotografia nuk u ngarkua (' + e.code + ').');
+          ? AppText.tr("Firebase Storage nuk lejon ngarkimin. Kontrollo Storage Rules.", "Firebase Storage does not allow uploads. Check Storage Rules.", "Firebase Storage не дозволува прикачување. Проверете ги Storage Rules.")
+          : AppText.tr("Fotografia nuk u ngarkua (", "Photo upload failed (", "Фотографијата не се прикачи (") + e.code + ').');
     } catch (_) {
-      _message('Nuk u ngarkua fotografia. Provo përsëri.');
+      _message(AppText.tr("Nuk u ngarkua fotografia. Provo përsëri.", "Photo could not be uploaded. Try again.", "Фотографијата не беше прикачена. Обидете се повторно."));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -148,16 +149,16 @@ class _AccountPageState extends State<AccountPage> {
 
   String _authError(String code) {
     switch (code) {
-      case 'email-already-in-use': return 'Ky email është regjistruar tashmë.';
-      case 'invalid-email': return 'Adresa e emailit nuk është e vlefshme.';
-      case 'weak-password': return 'Fjalëkalimi është tepër i dobët.';
+      case 'email-already-in-use': return AppText.tr("Ky email është regjistruar tashmë.", "This email is already registered.", "Оваа е-пошта веќе е регистрирана.");
+      case 'invalid-email': return AppText.tr("Adresa e emailit nuk është e vlefshme.", "The email address is invalid.", "Адресата на е-пошта не е валидна.");
+      case 'weak-password': return AppText.tr("Fjalëkalimi është tepër i dobët.", "The password is too weak.", "Лозинката е премногу слаба.");
       case 'user-not-found':
       case 'wrong-password':
-      case 'invalid-credential': return 'Emaili ose fjalëkalimi nuk është i saktë.';
-      case 'too-many-requests': return 'Shumë tentativa. Provo përsëri më vonë.';
-      case 'network-request-failed': return 'Kontrollo lidhjen me internetin.';
-      case 'operation-not-allowed': return 'Aktivizo Email/Password te Firebase Authentication.';
-      default: return 'Nuk u krye veprimi ($code). Kontrollo konfigurimin e Firebase.';
+      case 'invalid-credential': return AppText.tr("Emaili ose fjalëkalimi nuk është i saktë.", "Email or password is incorrect.", "Е-поштата или лозинката не се точни.");
+      case 'too-many-requests': return AppText.tr("Shumë tentativa. Provo përsëri më vonë.", "Too many attempts. Try again later.", "Премногу обиди. Обидете се подоцна.");
+      case 'network-request-failed': return AppText.tr("Kontrollo lidhjen me internetin.", "Check your internet connection.", "Проверете ја интернет-врската.");
+      case 'operation-not-allowed': return AppText.tr("Aktivizo Email/Password te Firebase Authentication.", "Enable Email/Password in Firebase Authentication.", "Овозможете Email/Password во Firebase Authentication.");
+      default: return AppText.tr("Nuk u krye veprimi ($code). Kontrollo konfigurimin e Firebase.", "Action failed ($code). Check Firebase configuration.", "Дејството не успеа ($code). Проверете ја конфигурацијата на Firebase.");
     }
   }
 
@@ -171,7 +172,7 @@ class _AccountPageState extends State<AccountPage> {
     if (mounted) {
       setState(() {});
       _profileName.clear();
-      _message('Dole nga llogaria.');
+      _message(AppText.tr("Dole nga llogaria.", "You have signed out.", "Се одјавивте."));
     }
   }
 
@@ -208,7 +209,7 @@ class _AccountPageState extends State<AccountPage> {
                   color: _accountForest,
                   shape: const CircleBorder(),
                   child: IconButton(
-                    tooltip: 'Ndrysho fotografinë',
+                    tooltip: AppText.tr("Ndrysho fotografinë", "Change photo", "Промени фотографија"),
                     onPressed: _busy ? null : _changeProfilePhoto,
                     icon: const Icon(Icons.camera_alt, color: Colors.white),
                   ),
@@ -218,22 +219,22 @@ class _AccountPageState extends State<AccountPage> {
           ),
         ),
         const SizedBox(height: 10),
-        const Text('Fotografia e profilit', textAlign: TextAlign.center,
+        const Text(AppText.tr("Fotografia e profilit", "Profile photo", "Профилна фотографија"), textAlign: TextAlign.center,
           style: TextStyle(color: Colors.black54)),
         const SizedBox(height: 24),
-        const Text('Profili im', style: TextStyle(
+        const Text(AppText.tr("Profili im", "My profile", "Мој профил"), style: TextStyle(
           fontSize: 23, fontWeight: FontWeight.bold, color: _accountForest)),
         const SizedBox(height: 14),
         TextField(
           controller: _profileName,
           textCapitalization: TextCapitalization.words,
-          decoration: _decoration('Emri dhe mbiemri', Icons.person_outline),
+          decoration: _decoration(AppText.tr("Emri dhe mbiemri", "Full name", "Име и презиме"), Icons.person_outline),
         ),
         const SizedBox(height: 12),
         TextField(
           readOnly: true,
           controller: TextEditingController(text: user.email ?? ''),
-          decoration: _decoration('Emaili', Icons.email_outlined),
+          decoration: _decoration(AppText.tr("Emaili", AppText.tr("Email", "Email", "Е-пошта"), "Е-пошта"), Icons.email_outlined),
         ),
         const SizedBox(height: 16),
         SizedBox(
@@ -241,7 +242,7 @@ class _AccountPageState extends State<AccountPage> {
           child: FilledButton.icon(
             onPressed: _busy ? null : _saveProfileName,
             icon: const Icon(Icons.save_outlined),
-            label: const Text('Ruaj ndryshimet'),
+            label: const Text(AppText.tr("Ruaj ndryshimet", "Save changes", "Зачувај промени")),
           ),
         ),
         if (_busy) ...[
@@ -252,13 +253,13 @@ class _AccountPageState extends State<AccountPage> {
         OutlinedButton.icon(
           onPressed: () => Navigator.of(context).pop(true),
           icon: const Icon(Icons.home_outlined),
-          label: const Text('Kthehu te aplikacioni'),
+          label: const Text(AppText.tr("Kthehu te aplikacioni", "Back to app", "Назад кон апликацијата")),
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _busy ? null : _signOut,
           icon: const Icon(Icons.logout),
-          label: const Text('Dil nga llogaria'),
+          label: const Text(AppText.tr("Dil nga llogaria", "Sign out", "Одјави се")),
         ),
       ],
     );
@@ -268,7 +269,7 @@ class _AccountPageState extends State<AccountPage> {
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
     return Scaffold(
-      appBar: AppBar(title: const Text('Llogaria ime')),
+      appBar: AppBar(title: const Text(AppText.tr("Llogaria ime", "My account", "Моја сметка"))),
       body: user != null
           ? _profile(user)
           : ListView(
@@ -276,16 +277,16 @@ class _AccountPageState extends State<AccountPage> {
               children: [
                 const Icon(Icons.account_circle_outlined, size: 72, color: _accountForest),
                 const SizedBox(height: 10),
-                const Text('Mirë se vjen!', textAlign: TextAlign.center,
+                const Text(AppText.tr("Mirë se vjen!", "Welcome!", "Добредојдовте!"), textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: _accountForest)),
                 const SizedBox(height: 6),
-                const Text('Krijo llogari ose hyr për të ruajtur vendet e preferuara.',
+                const Text(AppText.tr("Krijo llogari ose hyr për të ruajtur vendet e preferuara.", "Create an account or sign in to save your favourite places.", "Креирајте сметка или најавете се за да ги зачувате омилените места."),
                   textAlign: TextAlign.center, style: TextStyle(color: Colors.black54)),
                 const SizedBox(height: 24),
                 SegmentedButton<bool>(
                   segments: const [
-                    ButtonSegment(value: true, label: Text('Krijo llogari'), icon: Icon(Icons.person_add_alt_1)),
-                    ButtonSegment(value: false, label: Text('Hyr'), icon: Icon(Icons.login)),
+                    ButtonSegment(value: true, label: Text(AppText.tr("Krijo llogari", "Create account", "Креирај сметка")), icon: Icon(Icons.person_add_alt_1)),
+                    ButtonSegment(value: false, label: Text(AppText.tr("Hyr", "Sign in", "Најави се")), icon: Icon(Icons.login)),
                   ],
                   selected: {_createAccount},
                   onSelectionChanged: (value) => setState(() => _createAccount = value.first),
@@ -293,14 +294,14 @@ class _AccountPageState extends State<AccountPage> {
                 const SizedBox(height: 20),
                 if (_createAccount) ...[
                   TextField(controller: _name, textCapitalization: TextCapitalization.words,
-                    decoration: _decoration('Emri dhe mbiemri', Icons.person_outline)),
+                    decoration: _decoration(AppText.tr("Emri dhe mbiemri", "Full name", "Име и презиме"), Icons.person_outline)),
                   const SizedBox(height: 12),
                 ],
                 TextField(controller: _email, keyboardType: TextInputType.emailAddress,
-                  decoration: _decoration('Email', Icons.email_outlined)),
+                  decoration: _decoration(AppText.tr("Email", "Email", "Е-пошта"), Icons.email_outlined)),
                 const SizedBox(height: 12),
                 TextField(controller: _password, obscureText: _obscurePassword,
-                  decoration: _decoration('Fjalëkalimi', Icons.lock_outline).copyWith(
+                  decoration: _decoration(AppText.tr("Fjalëkalimi", "Password", "Лозинка"), Icons.lock_outline).copyWith(
                     suffixIcon: IconButton(
                       onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                       icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
@@ -311,7 +312,7 @@ class _AccountPageState extends State<AccountPage> {
                   onPressed: _busy ? null : _submit,
                   style: FilledButton.styleFrom(backgroundColor: _accountForest, padding: const EdgeInsets.symmetric(vertical: 15)),
                   child: _busy ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Text(_createAccount ? 'Krijo llogari' : 'Hyr në llogari'),
+                      : Text(_createAccount ? AppText.tr("Krijo llogari", "Create account", "Креирај сметка") : AppText.tr("Hyr në llogari", "Sign in", "Најави се")),
                 ),
               ],
             ),
