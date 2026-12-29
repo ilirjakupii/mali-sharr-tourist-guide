@@ -6,7 +6,8 @@ import 'app_text.dart';
 const _commentsForest = Color(0xFF174C3B);
 
 class InfoCommentsSection extends StatefulWidget {
-  const InfoCommentsSection({super.key});
+  const InfoCommentsSection({super.key, required this.onSignIn});
+  final VoidCallback onSignIn;
 
   @override
   State<InfoCommentsSection> createState() => _InfoCommentsSectionState();
@@ -88,7 +89,7 @@ class _InfoCommentsSectionState extends State<InfoCommentsSection> {
                           'За да напишете коментар, мора да се најавите на вашата сметка.')),
                         const SizedBox(height: 10),
                         OutlinedButton.icon(
-                          onPressed: () => Navigator.pushNamed(context, '/account'),
+                          onPressed: widget.onSignIn,
                           icon: const Icon(Icons.login),
                           label: Text(AppText.tr('Hyr në llogari', 'Sign in', 'Најави се')),
                         ),
