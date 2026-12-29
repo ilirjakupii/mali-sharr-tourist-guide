@@ -1,0 +1,310 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
+import 'package:latlong2/latlong.dart';
+
+import 'app_text.dart';
+
+const Color _navForest = Color(0xFF174C3B);
+
+class NavigationPage extends StatefulWidget {
+  final LatLng destination;
+  final String destinationName;
+
+  const NavigationPage({
+    super.key,
+    required this.destination,
+    required this.destinationName,
+  });
+
+  @override
+  State<NavigationPage> createState() => _NavigationPageState();
+}
+
+class _NavigationPageState extends State<NavigationPage> {
+  final MapController _mapController = MapController();
+  StreamSubscription<Position>? _positionSubscription;
+  LatLng? _currentPosition;
+  List<LatLng> _routePoints = [];
+  double? _distanceMeters;
+  double? _durationSeconds;
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startNavigation());
+  }
+
+  @override
+  void dispose() {
+    _positionSubscription?.cancel();
+    _mapController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _startNavigation() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        throw Exception(AppText.tr(
+          "Aktivizo GPS-in në telefon dhe provo përsëri.",
+          "Turn on your phone's location service and try again.",
+          "Вклучете ја локацијата на телефонот и обидете се повторно.",
+        ));
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        throw Exception(AppText.tr(
+          "Aplikacioni ka nevojë për leje të lokacionit për të nisur navigimin.",
+          "Location permission is required to start navigation.",
+          "Потребна е дозвола за локација за да започне навигацијата.",
+        ));
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+      );
+      final origin = LatLng(position.latitude, position.longitude);
+      if (!mounted) return;
+      setState(() => _currentPosition = origin);
+      _mapController.move(origin, 13);
+
+      final url = Uri.parse(
+        'https://router.project-osrm.org/route/v1/driving/'
+        '${origin.longitude},${origin.latitude};'
+        '${widget.destination.longitude},${widget.destination.latitude}'
+        '?overview=full&geometries=geojson',
+      );
+      final response = await http.get(url).timeout(const Duration(seconds: 25));
+      if (response.statusCode != 200) {
+        throw Exception(AppText.tr(
+          "Shërbimi i rrugëve nuk u përgjigj. Provo përsëri.",
+          "The route service did not respond. Please try again.",
+          "Услугата за рути не одговори. Обидете се повторно.",
+        ));
+      }
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final routes = data['routes'] as List<dynamic>;
+      if (routes.isEmpty) {
+        throw Exception(AppText.tr(
+          "Nuk u gjet rrugë e përshtatshme për këtë destinacion.",
+          "No suitable road route was found for this destination.",
+          "Не беше пронајдена соодветна патна рута до оваа дестинација.",
+        ));
+      }
+      final route = routes.first as Map<String, dynamic>;
+      final geometry = route['geometry']['coordinates'] as List<dynamic>;
+      final points = geometry.map((point) {
+        final pair = point as List<dynamic>;
+        return LatLng((pair[1] as num).toDouble(), (pair[0] as num).toDouble());
+      }).toList();
+
+      if (!mounted) return;
+      setState(() {
+        _routePoints = points;
+        _distanceMeters = (route['distance'] as num).toDouble();
+        _durationSeconds = (route['duration'] as num).toDouble();
+        _loading = false;
+      });
+      if (points.isNotEmpty) {
+        _mapController.fitCamera(
+          CameraFit.bounds(
+            bounds: LatLngBounds.fromPoints(points),
+            padding: const EdgeInsets.fromLTRB(48, 130, 48, 190),
+          ),
+        );
+      }
+
+      await _positionSubscription?.cancel();
+      _positionSubscription = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 10,
+        ),
+      ).listen((updated) {
+        if (!mounted) return;
+        setState(() {
+          _currentPosition = LatLng(updated.latitude, updated.longitude);
+        });
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = e.toString().replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  String _formatDistance(double meters) {
+    if (meters >= 1000) return '${(meters / 1000).toStringAsFixed(1)} km';
+    return '${meters.round()} m';
+  }
+
+  String _formatDuration(double seconds) {
+    final minutes = (seconds / 60).round();
+    if (minutes >= 60) {
+      final hours = minutes ~/ 60;
+      final remaining = minutes % 60;
+      return '${hours} h ${remaining} min';
+    }
+    return '$minutes min';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(AppText.tr("Navigimi", "Navigation", "Навигација")),
+      ),
+      body: Stack(
+        children: [
+          FlutterMap(
+            mapController: _mapController,
+            options: MapOptions(
+              initialCenter: widget.destination,
+              initialZoom: 11,
+              minZoom: 5,
+              maxZoom: 19,
+            ),
+            children: [
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.malisharr.touristguide',
+              ),
+              if (_routePoints.isNotEmpty)
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: _routePoints,
+                      strokeWidth: 6,
+                      color: _navForest,
+                    ),
+                  ],
+                ),
+              MarkerLayer(
+                markers: [
+                  Marker(
+                    point: widget.destination,
+                    width: 48,
+                    height: 48,
+                    child: const Icon(Icons.location_on, color: Colors.red, size: 42),
+                  ),
+                  if (_currentPosition != null)
+                    Marker(
+                      point: _currentPosition!,
+                      width: 24,
+                      height: 24,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.blue,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
+                          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 5)],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              RichAttributionWidget(
+                attributions: [
+                  TextSourceAttribution('© OpenStreetMap contributors'),
+                ],
+              ),
+            ],
+          ),
+          Positioned(
+            left: 14,
+            right: 14,
+            top: 14,
+            child: Card(
+              color: scheme.surface,
+              elevation: 4,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(widget.destinationName,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    if (_loading)
+                      Row(children: [
+                        const SizedBox(width: 18, height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2)),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(AppText.tr(
+                          "Duke llogaritur rrugën...",
+                          "Calculating route...",
+                          "Се пресметува рутата...",
+                        ))),
+                      ])
+                    else if (_error != null)
+                      Text(_error!, style: TextStyle(color: scheme.error))
+                    else if (_distanceMeters != null && _durationSeconds != null)
+                      Row(
+                        children: [
+                          const Icon(Icons.route, color: _navForest),
+                          const SizedBox(width: 7),
+                          Text(_formatDistance(_distanceMeters!),
+                            style: const TextStyle(fontWeight: FontWeight.w700)),
+                          const SizedBox(width: 16),
+                          const Icon(Icons.schedule, color: _navForest),
+                          const SizedBox(width: 7),
+                          Text(_formatDuration(_durationSeconds!),
+                            style: const TextStyle(fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (_error != null)
+            Positioned(
+              left: 14,
+              right: 14,
+              bottom: 20,
+              child: FilledButton.icon(
+                onPressed: _startNavigation,
+                icon: const Icon(Icons.refresh),
+                label: Text(AppText.tr("Provo përsëri", "Try again", "Обиди се повторно")),
+              ),
+            ),
+          if (!_loading && _error == null)
+            Positioned(
+              right: 14,
+              bottom: 20,
+              child: FloatingActionButton(
+                heroTag: 'navigation_my_location',
+                onPressed: () {
+                  final here = _currentPosition;
+                  if (here != null) _mapController.move(here, 15);
+                },
+                child: const Icon(Icons.my_location),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
