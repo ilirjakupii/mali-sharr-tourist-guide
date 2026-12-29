@@ -33,6 +33,7 @@ class _NavigationPageState extends State<NavigationPage> {
   double? _distanceMeters;
   double? _durationSeconds;
   bool _loading = true;
+  bool _walking = true;
   String? _error;
 
   @override
@@ -86,42 +87,99 @@ class _NavigationPageState extends State<NavigationPage> {
       setState(() => _currentPosition = origin);
       _mapController.move(origin, 13);
 
-      final url = Uri.parse(
-        'https://router.project-osrm.org/route/v1/driving/'
-        '${origin.longitude},${origin.latitude};'
-        '${widget.destination.longitude},${widget.destination.latitude}'
-        '?overview=full&geometries=geojson',
-      );
-      final response = await http.get(url).timeout(const Duration(seconds: 25));
-      if (response.statusCode != 200) {
-        throw Exception(AppText.tr(
-          "Shërbimi i rrugëve nuk u përgjigj. Provo përsëri.",
-          "The route service did not respond. Please try again.",
-          "Услугата за рути не одговори. Обидете се повторно.",
-        ));
-      }
+      late List<LatLng> points;
+      late double distanceMeters;
+      late double durationSeconds;
 
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final routes = data['routes'] as List<dynamic>;
-      if (routes.isEmpty) {
-        throw Exception(AppText.tr(
-          "Nuk u gjet rrugë e përshtatshme për këtë destinacion.",
-          "No suitable road route was found for this destination.",
-          "Не беше пронајдена соодветна патна рута до оваа дестинација.",
-        ));
+      if (_walking) {
+        // Valhalla pedestrian routing follows mapped footpaths and trails.
+        final request = {
+          "locations": [
+            {"lat": origin.latitude, "lon": origin.longitude},
+            {"lat": widget.destination.latitude, "lon": widget.destination.longitude}
+          ],
+          "costing": "pedestrian",
+          "units": "kilometers",
+          "shape_format": "geojson"
+        };
+        final url = Uri.https(
+          'valhalla1.openstreetmap.de',
+          '/route',
+          {'json': jsonEncode(request)},
+        );
+        final response = await http.get(url).timeout(const Duration(seconds: 30));
+        if (response.statusCode != 200) {
+          throw Exception(AppText.tr(
+            "Shërbimi i navigimit në këmbë nuk u përgjigj. Provo përsëri.",
+            "The walking route service did not respond. Please try again.",
+            "Услугата за пешачка навигација не одговори. Обидете се повторно.",
+          ));
+        }
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final trip = data['trip'] as Map<String, dynamic>?;
+        final legs = trip?['legs'] as List<dynamic>?;
+        if (legs == null || legs.isEmpty) {
+          throw Exception(AppText.tr(
+            "Nuk u gjet shteg për këmbësorë deri te ky destinacion.",
+            "No pedestrian path was found to this destination.",
+            "Не беше пронајдена пешачка патека до оваа дестинација.",
+          ));
+        }
+        points = [];
+        for (final item in legs) {
+          final leg = item as Map<String, dynamic>;
+          final shape = leg['shape'] as Map<String, dynamic>;
+          final coordinates = shape['coordinates'] as List<dynamic>;
+          points.addAll(coordinates.map((pair) {
+            final coordinate = pair as List<dynamic>;
+            return LatLng(
+              (coordinate[1] as num).toDouble(),
+              (coordinate[0] as num).toDouble(),
+            );
+          }));
+        }
+        final summary = trip!['summary'] as Map<String, dynamic>;
+        distanceMeters = (summary['length'] as num).toDouble() * 1000;
+        durationSeconds = (summary['time'] as num).toDouble();
+      } else {
+        final url = Uri.parse(
+          'https://router.project-osrm.org/route/v1/driving/'
+          '${origin.longitude},${origin.latitude};'
+          '${widget.destination.longitude},${widget.destination.latitude}'
+          '?overview=full&geometries=geojson',
+        );
+        final response = await http.get(url).timeout(const Duration(seconds: 25));
+        if (response.statusCode != 200) {
+          throw Exception(AppText.tr(
+            "Shërbimi i rrugëve nuk u përgjigj. Provo përsëri.",
+            "The route service did not respond. Please try again.",
+            "Услугата за рути не одговори. Обидете се повторно.",
+          ));
+        }
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final routes = data['routes'] as List<dynamic>;
+        if (routes.isEmpty) {
+          throw Exception(AppText.tr(
+            "Nuk u gjet rrugë e përshtatshme për këtë destinacion.",
+            "No suitable road route was found for this destination.",
+            "Не беше пронајдена соодветна патна рута до оваа дестинација.",
+          ));
+        }
+        final route = routes.first as Map<String, dynamic>;
+        final geometry = route['geometry']['coordinates'] as List<dynamic>;
+        points = geometry.map((point) {
+          final pair = point as List<dynamic>;
+          return LatLng((pair[1] as num).toDouble(), (pair[0] as num).toDouble());
+        }).toList();
+        distanceMeters = (route['distance'] as num).toDouble();
+        durationSeconds = (route['duration'] as num).toDouble();
       }
-      final route = routes.first as Map<String, dynamic>;
-      final geometry = route['geometry']['coordinates'] as List<dynamic>;
-      final points = geometry.map((point) {
-        final pair = point as List<dynamic>;
-        return LatLng((pair[1] as num).toDouble(), (pair[0] as num).toDouble());
-      }).toList();
 
       if (!mounted) return;
       setState(() {
         _routePoints = points;
-        _distanceMeters = (route['distance'] as num).toDouble();
-        _durationSeconds = (route['duration'] as num).toDouble();
+        _distanceMeters = distanceMeters;
+        _durationSeconds = durationSeconds;
         _loading = false;
       });
       if (points.isNotEmpty) {
@@ -246,6 +304,26 @@ class _NavigationPageState extends State<NavigationPage> {
                   children: [
                     Text(widget.destinationName,
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 10),
+                    SegmentedButton<bool>(
+                      segments: [
+                        ButtonSegment<bool>(
+                          value: true,
+                          icon: const Icon(Icons.directions_walk),
+                          label: Text(AppText.tr("Në këmbë", "Walking", "Пеш")),
+                        ),
+                        ButtonSegment<bool>(
+                          value: false,
+                          icon: const Icon(Icons.directions_car),
+                          label: Text(AppText.tr("Me veturë", "Driving", "Со автомобил")),
+                        ),
+                      ],
+                      selected: {_walking},
+                      onSelectionChanged: (selection) {
+                        setState(() => _walking = selection.first);
+                        _startNavigation();
+                      },
+                    ),
                     const SizedBox(height: 8),
                     if (_loading)
                       Row(children: [
