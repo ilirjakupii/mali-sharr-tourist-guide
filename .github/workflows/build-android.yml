@@ -11,21 +11,135 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+
       - name: Generate Android project files
         run: flutter create --platforms=android --project-name mali_sharr_tourist_guide .
+
       - name: Install dependencies
         run: flutter pub get
+
       - name: Generate app launcher icon
         run: dart run flutter_launcher_icons
+
+      - name: Configure permanent Android release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_ALIAS"
+          test -n "$ANDROID_KEY_PASSWORD"
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          android = Path("android")
+          app_gradle = android / "app" / "build.gradle.kts"
+          if not app_gradle.exists():
+              app_gradle = android / "app" / "build.gradle"
+          if not app_gradle.exists():
+              raise SystemExit("Could not find generated Android app Gradle file.")
+
+          def quote(value):
+              return '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+          props = (
+              "storePassword=" + os.environ["ANDROID_KEYSTORE_PASSWORD"] + "\n"
+              "keyPassword=" + os.environ["ANDROID_KEY_PASSWORD"] + "\n"
+              "keyAlias=" + os.environ["ANDROID_KEY_ALIAS"] + "\n"
+              "storeFile=upload-keystore.jks\n"
+          )
+          (android / "key.properties").write_text(props, encoding="utf-8")
+
+          content = app_gradle.read_text(encoding="utf-8")
+          if app_gradle.suffix == ".kts":
+              properties = (
+                  "import java.util.Properties\n"
+                  "val keystoreProperties = Properties()\n"
+                  "val keystorePropertiesFile = rootProject.file(\"key.properties\")\n"
+                  "if (keystorePropertiesFile.exists()) {\n"
+                  "    keystoreProperties.load(keystorePropertiesFile.inputStream())\n"
+                  "}\n\n"
+              )
+              if "val keystoreProperties = Properties()" not in content:
+                  content = properties + content
+              signing = """    signingConfigs {
+                  create("release") {
+                      keyAlias = keystoreProperties["keyAlias"] as String
+                      keyPassword = keystoreProperties["keyPassword"] as String
+                      storeFile = file(keystoreProperties["storeFile"] as String)
+                      storePassword = keystoreProperties["storePassword"] as String
+                  }
+              }
+
+          """
+              if 'create("release")' not in content:
+                  content = content.replace("    buildTypes {", signing + "    buildTypes {", 1)
+              content = content.replace(
+                  'signingConfig = signingConfigs.getByName("debug")',
+                  'signingConfig = signingConfigs.getByName("release")'
+              )
+              if 'signingConfig = signingConfigs.getByName("release")' not in content:
+                  content = content.replace(
+                      '        release {',
+                      '        release {\n            signingConfig = signingConfigs.getByName("release")',
+                      1
+                  )
+          else:
+              properties = (
+                  "def keystoreProperties = new Properties()\n"
+                  "def keystorePropertiesFile = rootProject.file('key.properties')\n"
+                  "if (keystorePropertiesFile.exists()) {\n"
+                  "    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))\n"
+                  "}\n\n"
+              )
+              if "def keystoreProperties = new Properties()" not in content:
+                  content = properties + content
+              signing = """    signingConfigs {
+                  release {
+                      keyAlias keystoreProperties['keyAlias']
+                      keyPassword keystoreProperties['keyPassword']
+                      storeFile file(keystoreProperties['storeFile'])
+                      storePassword keystoreProperties['storePassword']
+                  }
+              }
+
+          """
+              if "release {" not in content or "signingConfigs {" not in content:
+                  content = content.replace("    buildTypes {", signing + "    buildTypes {", 1)
+              content = content.replace(
+                  "signingConfig signingConfigs.debug",
+                  "signingConfig signingConfigs.release"
+              )
+              if "signingConfig signingConfigs.release" not in content:
+                  content = content.replace(
+                      "        release {",
+                      "        release {\n            signingConfig signingConfigs.release",
+                      1
+                  )
+
+          app_gradle.write_text(content, encoding="utf-8")
+          print("Permanent release signing configured.")
+          PY
+
       - name: Work around Android Lint failure in image_picker
         run: |
           cat >> android/build.gradle.kts <<'EOF'
@@ -38,8 +152,10 @@ jobs:
               }
           }
           EOF
-      - name: Build release APK
+
+      - name: Build signed release APK
         run: flutter build apk --release
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
