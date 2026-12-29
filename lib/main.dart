@@ -8,10 +8,13 @@ import 'firebase_options.dart';
 import 'advertising_page.dart';
 import 'account_page.dart';
 import 'info_comments_section.dart';
+import 'app_settings.dart';
+import 'settings_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await AppSettings.load();
   runApp(const MaliSharrApp());
 }
 
@@ -24,16 +27,19 @@ class MaliSharrApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Mali Sharr',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: paper,
-        colorScheme: ColorScheme.fromSeed(seedColor: forest),
-        fontFamily: 'Roboto',
+    return ValueListenableBuilder<Color>(
+      valueListenable: AppSettings.seedColor,
+      builder: (context, seedColor, _) => MaterialApp(
+        title: 'Mali Sharr',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          useMaterial3: true,
+          scaffoldBackgroundColor: paper,
+          colorScheme: ColorScheme.fromSeed(seedColor: seedColor),
+          fontFamily: 'Roboto',
+        ),
+        home: const MainScreen(),
       ),
-      home: const MainScreen(),
     );
   }
 }
@@ -112,6 +118,11 @@ class _MainScreenState extends State<MainScreen> {
                   Text('MALI SHARR', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5, color: forest, fontSize: 15)),
                   Text(AppText.tr("GUIDA TURISTIKE", "TOURIST GUIDE", "ТУРИСТИЧКИ ВОДИЧ"), style: TextStyle(fontSize: 10, letterSpacing: 1.8, color: Colors.black54)),
                 ])),
+                IconButton(
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsPage())),
+                  icon: const Icon(Icons.settings_outlined, color: forest),
+                  tooltip: AppText.tr("Cilësimet", "Settings", "Поставки"),
+                ),
                 IconButton(
                   onPressed: _chooseLanguage,
                   icon: const Icon(Icons.language, color: forest),
