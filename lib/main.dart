@@ -10,6 +10,7 @@ import 'account_page.dart';
 import 'info_comments_section.dart';
 import 'app_settings.dart';
 import 'settings_page.dart';
+import 'navigation_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -443,9 +444,15 @@ class _MainScreenState extends State<MainScreen> {
 
   static const LatLng _whiteLake = LatLng(41.95015, 20.79306);
 
-  Future<void> _openNavigation(LatLng destination) async {
-    final uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}&travelmode=driving');
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  void _openNavigation(LatLng destination) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => NavigationPage(
+          destination: destination,
+          destinationName: AppText.tr("Liqeni i Bardhë", "White Lake", "Бело Езеро"),
+        ),
+      ),
+    );
   }
 
   Widget _mapSection() => Stack(
