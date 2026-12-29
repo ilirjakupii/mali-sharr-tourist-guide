@@ -9,7 +9,8 @@ import 'package:image_picker/image_picker.dart';
 const _accountForest = Color(0xFF174C3B);
 
 class AccountPage extends StatefulWidget {
-  const AccountPage({super.key});
+  final VoidCallback? onBackToHome;
+  const AccountPage({super.key, this.onBackToHome});
   @override
   State<AccountPage> createState() => _AccountPageState();
 }
@@ -64,13 +65,13 @@ class _AccountPageState extends State<AccountPage> {
           'role': 'user',
           'createdAt': FieldValue.serverTimestamp(),
         });
-        if (mounted) Navigator.of(context).pop(true);
+        if (mounted) _returnToHome();
       } else {
         await auth.signInWithEmailAndPassword(
           email: _email.text.trim(),
           password: _password.text,
         );
-        if (mounted) Navigator.of(context).pop(true);
+        if (mounted) _returnToHome();
       }
     } on FirebaseAuthException catch (e) {
       _message(_authError(e.code));
@@ -159,6 +160,14 @@ class _AccountPageState extends State<AccountPage> {
       case 'network-request-failed': return AppText.tr("Kontrollo lidhjen me internetin.", "Check your internet connection.", "Проверете ја интернет-врската.");
       case 'operation-not-allowed': return AppText.tr("Aktivizo Email/Password te Firebase Authentication.", "Enable Email/Password in Firebase Authentication.", "Овозможете Email/Password во Firebase Authentication.");
       default: return AppText.tr("Nuk u krye veprimi ($code). Kontrollo konfigurimin e Firebase.", "Action failed ($code). Check Firebase configuration.", "Дејството не успеа ($code). Проверете ја конфигурацијата на Firebase.");
+    }
+  }
+
+  void _returnToHome() {
+    if (widget.onBackToHome != null) {
+      widget.onBackToHome!();
+    } else if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop(true);
     }
   }
 
@@ -251,7 +260,7 @@ class _AccountPageState extends State<AccountPage> {
         ],
         const SizedBox(height: 14),
         OutlinedButton.icon(
-          onPressed: () => Navigator.of(context).pop(true),
+          onPressed: _returnToHome,
           icon: const Icon(Icons.home_outlined),
           label: Text(AppText.tr("Kthehu te aplikacioni", "Back to app", "Назад кон апликацијата")),
         ),
