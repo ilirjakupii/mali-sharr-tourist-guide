@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'advertising_page.dart';
 import 'account_page.dart';
+import 'info_comments_section.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -467,6 +468,10 @@ class _MainScreenState extends State<MainScreen> {
             ),
           ],
         ),
+      ),
+      const SizedBox(height: 24),
+      InfoCommentsSection(
+        onSignIn: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AccountPage())),
       ),
       const SizedBox(height: 18),
       const Center(
