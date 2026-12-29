@@ -11,6 +11,7 @@ import 'info_comments_section.dart';
 import 'app_settings.dart';
 import 'settings_page.dart';
 import 'navigation_page.dart';
+import 'weather_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -180,6 +181,10 @@ class _MainScreenState extends State<MainScreen> {
           sliver: SliverToBoxAdapter(child: _quickAccess()),
         ),
         SliverPadding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+          sliver: SliverToBoxAdapter(child: _weatherCard()),
+        ),
+        SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
           sliver: SliverToBoxAdapter(child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -216,6 +221,38 @@ class _MainScreenState extends State<MainScreen> {
           ),
         ),
       ],
+    );
+  }
+
+
+  Widget _weatherCard() {
+    return Card(
+      elevation: 0,
+      color: const Color(0xFFE5EFE7),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(19),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WeatherPage())),
+        child: Padding(
+          padding: const EdgeInsets.all(15),
+          child: Row(children: [
+            Container(
+              width: 48, height: 48,
+              decoration: BoxDecoration(color: forest, borderRadius: BorderRadius.circular(15)),
+              child: const Icon(Icons.cloud_outlined, color: Colors.white, size: 27),
+            ),
+            const SizedBox(width: 13),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(AppText.tr("Moti për 7 ditë", "7-day weather", "Време за 7 дена"),
+                style: const TextStyle(color: forest, fontWeight: FontWeight.w900, fontSize: 15)),
+              const SizedBox(height: 4),
+              Text(AppText.tr("Parashikimi për Novo Sellën dhe Malin Sharr", "Forecast for Novo Selo and the Sharr Mountains", "Прогноза за Ново Село и Шар Планина"),
+                style: const TextStyle(color: Colors.black54, fontSize: 11)),
+            ])),
+            const Icon(Icons.arrow_forward_ios, color: forest, size: 16),
+          ]),
+        ),
+      ),
     );
   }
 
