@@ -101,7 +101,7 @@ class _MainScreenState extends State<MainScreen> {
             _activitiesSection(),
             _businessesSection(),
             _communitySection(),
-            const AccountPage(),
+            AccountPage(onBackToHome: () => setState(() => tab = 0)),
           ],
         ),
       ),
