@@ -9,8 +9,11 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(_label('Cilësimet', 'Settings', 'Поставки'))),
+      appBar: AppBar(
+        title: Text(_label('Cilësimet', 'Settings', 'Поставки')),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -21,15 +24,14 @@ class SettingsPage extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             _label(
-              'Zgjidh ngjyrën kryesore të aplikacionit. Ndryshimi ruhet automatikisht në këtë pajisje.',
-              'Choose the app’s main color. Your choice is saved automatically on this device.',
-              'Изберете ја главната боја на апликацијата. Изборот автоматски се зачувува на овој уред.',
+              'Personalizo ngjyrën dhe mënyrën e shfaqjes së aplikacionit.',
+              'Personalize the app color and display mode.',
+              'Прилагодете ја бојата и режимот на прикажување.',
             ),
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.45),
+            style: TextStyle(color: scheme.onSurfaceVariant, height: 1.45),
           ),
           const SizedBox(height: 22),
           Card(
-            elevation: 0,
             child: Padding(
               padding: const EdgeInsets.all(18),
               child: ValueListenableBuilder<Color>(
@@ -37,76 +39,82 @@ class SettingsPage extends StatelessWidget {
                 builder: (context, selected, _) => Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_label('Ngjyra kryesore', 'Theme color', 'Главна боја'),
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    Text(
+                      _label('Ngjyra kryesore', 'Theme color', 'Главна боја'),
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                    ),
                     const SizedBox(height: 16),
                     Wrap(
                       spacing: 14,
                       runSpacing: 14,
                       children: AppSettings.availableColors.map((color) {
-                        final isSelected = color.value == selected.value;
-                        return InkWell(
-                          onTap: () => AppSettings.setColor(color),
-                          borderRadius: BorderRadius.circular(30),
-                          child: Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: color,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isSelected ? Theme.of(context).colorScheme.onSurface : Colors.transparent,
-                                width: 3,
+                        final isSelected = color.toARGB32() == selected.toARGB32();
+                        return Tooltip(
+                          message: '#${color.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
+                          child: InkWell(
+                            onTap: () => AppSettings.setColor(color),
+                            borderRadius: BorderRadius.circular(30),
+                            child: Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: color,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isSelected ? scheme.onSurface : Colors.transparent,
+                                  width: 3,
+                                ),
                               ),
+                              child: isSelected
+                                  ? const Icon(Icons.check, color: Colors.white)
+                                  : null,
                             ),
-                            child: isSelected ? const Icon(Icons.check, color: Colors.white) : null,
                           ),
                         );
                       }).toList(),
                     ),
                     const SizedBox(height: 18),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: selected.withOpacity(.12),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.palette_outlined, color: selected),
-                          const SizedBox(width: 10),
-                          Expanded(child: Text(
-                            _label('Pamja e zgjedhur', 'Selected appearance', 'Избран изглед'),
-                            style: TextStyle(color: selected, fontWeight: FontWeight.w700),
-                          )),
-                          FilledButton(
-                            onPressed: () => AppSettings.setColor(const Color(AppSettings.defaultColorValue)),
-                            child: Text(_label('Rivendos', 'Reset', 'Ресетирај')),
+                    Row(
+                      children: [
+                        Icon(Icons.palette_outlined, color: selected),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _label('Ngjyra e zgjedhur', 'Selected color', 'Избрана боја'),
+                            style: TextStyle(color: scheme.onSurface, fontWeight: FontWeight.w600),
                           ),
-                        ],
-                      ),
+                        ),
+                        TextButton(
+                          onPressed: () => AppSettings.setColor(
+                            const Color(AppSettings.defaultColorValue),
+                          ),
+                          child: Text(_label('Rivendos', 'Reset', 'Ресетирај')),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Card(
-            elevation: 0,
-            child: ListTile(
-              leading: const Icon(Icons.language),
-              title: Text(_label('Gjuha', 'Language', 'Јазик')),
-              subtitle: Text(AppText.language),
-              trailing: const Icon(Icons.info_outline),
-              onTap: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
-                _label(
-                  'Gjuhën mund ta ndryshosh nga ikona e gjuhës në faqen kryesore.',
-                  'You can change the language using the language icon on the home page.',
-                  'Јазикот може да го промените преку иконата за јазик на почетната страница.',
+            child: ValueListenableBuilder<bool>(
+              valueListenable: AppSettings.darkMode,
+              builder: (context, enabled, _) => SwitchListTile(
+                secondary: Icon(
+                  enabled ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                  color: scheme.primary,
                 ),
-              ))),
+                title: Text(_label('Modaliteti i errët', 'Dark mode', 'Темен режим')),
+                subtitle: Text(
+                  enabled
+                      ? _label('Pamja e errët është aktive.', 'Dark appearance is on.', 'Темниот изглед е вклучен.')
+                      : _label('Përdor pamjen e errët të aplikacionit.', 'Use the app in dark appearance.', 'Користете темен изглед на апликацијата.'),
+                ),
+                value: enabled,
+                onChanged: AppSettings.setDarkMode,
+              ),
             ),
           ),
         ],
