@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'app_text.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -190,9 +193,7 @@ class _MainScreenState extends State<MainScreen> {
         Row(children: [
           Expanded(child: _quickAction(
             icon: Icons.map_outlined, title: AppText.tr("Harta turistike", "Tourist map", "Туристичка мапа"),
-            subtitle: AppText.tr("Zbulo zonën", "Discover the area", "Откријте ја областа"), onTap: () => _featurePage(
-              AppText.tr("Harta turistike", "Tourist map", "Туристичка мапа"), Icons.map_outlined,
-              AppText.tr("Harta interaktive e Malit Sharr do të aktivizohet në një përditësim të ardhshëm.", "The interactive map of Mali Sharr will be enabled in a future update.", "Интерактивната мапа на Мали Шар ќе биде овозможена во идно ажурирање.")))),
+            subtitle: AppText.tr("Zbulo zonën", "Discover the area", "Откријте ја областа"), onTap: () => setState(() => tab = 1))),
           const SizedBox(width: 10),
           Expanded(child: _quickAction(
             icon: Icons.photo_library_outlined, title: AppText.tr("Galeria", "Gallery", "Галерија"),
@@ -403,12 +404,111 @@ class _MainScreenState extends State<MainScreen> {
   }
 
 
-  Widget _mapSection() => _sectionLanding(
-    icon: Icons.map_outlined,
-    title: AppText.tr("Harta turistike", "Tourist map", "Туристичка мапа"),
-    description: AppText.tr("Vendet turistike, shtigjet dhe pikat e interesit të Malit Sharr do të mblidhen këtu.", "Tourist places, trails and points of interest across Mali Sharr will be brought together here.", "Туристичките места, патеките и точките од интерес на Мали Шар ќе бидат прикажани тука."),
-    items: [AppText.tr("Liqeni i Bardhë", "White Lake", "Бело Езеро"), AppText.tr("Liqeni i Zi", "Black Lake", "Црно Езеро"), AppText.tr("Rudoka e Madhe", "Great Rudoka", "Голема Рудока"), AppText.tr("Novo Sellë", "Novo Selo", "Ново Село")],
-    note: AppText.tr("Harta interaktive dhe navigimi GPS do të shtohen në fazën e hartës.", "The interactive map and GPS navigation will be added in the map phase.", "Интерактивната мапа и GPS навигацијата ќе бидат додадени во фазата за мапа."),
+  static const LatLng _whiteLake = LatLng(41.95015, 20.79306);
+
+  Future<void> _openNavigation(LatLng destination) async {
+    final uri = Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}&travelmode=driving');
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  Widget _mapSection() => Stack(
+    children: [
+      FlutterMap(
+        options: const MapOptions(
+          initialCenter: _whiteLake,
+          initialZoom: 12.5,
+          minZoom: 8,
+          maxZoom: 18,
+        ),
+        children: [
+          TileLayer(
+            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            userAgentPackageName: 'com.malisharr.touristguide',
+          ),
+          MarkerLayer(
+            markers: [
+              Marker(
+                point: _whiteLake,
+                width: 190,
+                height: 72,
+                child: GestureDetector(
+                  onTap: () => showModalBottomSheet(
+                    context: context,
+                    showDragHandle: true,
+                    builder: (sheetContext) => SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 22),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(AppText.tr("Liqeni i Bardhë", "White Lake", "Бело Езеро"), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: forest)),
+                            const SizedBox(height: 6),
+                            Text(AppText.tr("Një nga pikat natyrore të Malit Sharr.", "A natural attraction in the Mali Sharr mountains.", "Природна атракција на планината Мали Шар."), style: const TextStyle(color: Colors.black54)),
+                            const SizedBox(height: 14),
+                            SizedBox(width: double.infinity, child: FilledButton.icon(
+                              onPressed: () => _openNavigation(_whiteLake),
+                              icon: const Icon(Icons.directions),
+                              label: Text(AppText.tr("Nis navigimin", "Start navigation", "Започни навигација")),
+                            )),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(color: forest, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 5)]),
+                        child: Text(AppText.tr("Liqeni i Bardhë", "White Lake", "Бело Езеро"), style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                      ),
+                      const Icon(Icons.location_on, color: forest, size: 30),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          RichAttributionWidget(
+            attributions: [
+              TextSourceAttribution('© OpenStreetMap contributors', onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright'))),
+            ],
+          ),
+        ],
+      ),
+      Positioned(
+        top: 14, left: 14, right: 14,
+        child: Card(
+          elevation: 3,
+          color: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(children: [
+              const Icon(Icons.map_outlined, color: forest),
+              const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(AppText.tr("Harta turistike", "Tourist map", "Туристичка мапа"), style: const TextStyle(fontWeight: FontWeight.w900, color: forest)),
+                Text(AppText.tr("Mali Sharr • Novo Sellë", "Mali Sharr • Novo Selo", "Мали Шар • Ново Село"), style: const TextStyle(fontSize: 11, color: Colors.black54)),
+              ])),
+            ]),
+          ),
+        ),
+      ),
+      Positioned(
+        right: 14, bottom: 18,
+        child: FloatingActionButton.extended(
+          heroTag: 'white_lake_navigation',
+          onPressed: () => _openNavigation(_whiteLake),
+          backgroundColor: forest,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.navigation),
+          label: Text(AppText.tr("Navigo", "Navigate", "Навигација")),
+        ),
+      ),
+    ],
   );
 
   Widget _activitiesSection() => _sectionLanding(
