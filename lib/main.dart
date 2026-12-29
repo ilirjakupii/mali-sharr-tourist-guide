@@ -27,18 +27,44 @@ class MaliSharrApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Color>(
-      valueListenable: AppSettings.seedColor,
-      builder: (context, seedColor, _) => MaterialApp(
-        title: 'Mali Sharr',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          scaffoldBackgroundColor: paper,
-          colorScheme: ColorScheme.fromSeed(seedColor: seedColor),
-          fontFamily: 'Roboto',
-        ),
-        home: const MainScreen(),
+    return ValueListenableBuilder<bool>(
+      valueListenable: AppSettings.darkMode,
+      builder: (context, isDark, _) => ValueListenableBuilder<Color>(
+        valueListenable: AppSettings.seedColor,
+        builder: (context, seedColor, _) {
+          final scheme = ColorScheme.fromSeed(
+            seedColor: seedColor,
+            brightness: isDark ? Brightness.dark : Brightness.light,
+          );
+          final theme = ThemeData(
+            useMaterial3: true,
+            brightness: isDark ? Brightness.dark : Brightness.light,
+            colorScheme: scheme,
+            scaffoldBackgroundColor: isDark ? const Color(0xFF101713) : paper,
+            fontFamily: 'Roboto',
+            appBarTheme: AppBarTheme(
+              backgroundColor: isDark ? const Color(0xFF101713) : paper,
+              foregroundColor: scheme.onSurface,
+              surfaceTintColor: Colors.transparent,
+            ),
+            cardTheme: CardThemeData(
+              color: scheme.surface,
+              surfaceTintColor: Colors.transparent,
+            ),
+            navigationBarTheme: NavigationBarThemeData(
+              backgroundColor: scheme.surface,
+              indicatorColor: scheme.secondaryContainer,
+            ),
+          );
+          return MaterialApp(
+            title: 'Mali Sharr',
+            debugShowCheckedModeBanner: false,
+            theme: theme,
+            darkTheme: theme,
+            themeMode: ThemeMode.system,
+            home: const MainScreen(),
+          );
+        },
       ),
     );
   }
@@ -82,8 +108,8 @@ class _MainScreenState extends State<MainScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab,
         onDestinationSelected: (v) => setState(() => tab = v),
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFDDEBE2),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        indicatorColor: Theme.of(context).colorScheme.secondaryContainer,
         destinations: [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: AppText.tr("Zbulo", "Discover", "Откриј")),
           NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: AppText.tr("Harta", "Map", "Мапа")),
