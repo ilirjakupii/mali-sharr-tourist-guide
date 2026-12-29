@@ -62,9 +62,11 @@ class _MainScreenState extends State<MainScreen> {
           index: tab,
           children: [
             _home(),
-            _explore(),
-            _saved(),
-            _info(),
+            _mapSection(),
+            _activitiesSection(),
+            _businessesSection(),
+            _communitySection(),
+            const AccountPage(),
           ],
         ),
       ),
@@ -74,10 +76,12 @@ class _MainScreenState extends State<MainScreen> {
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFDDEBE2),
         destinations: [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: AppText.tr("Kryefaqja", "Home", "Почетна")),
-          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: AppText.tr("Eksploro", "Explore", "Истражи")),
-          NavigationDestination(icon: Icon(Icons.bookmark_border), selectedIcon: Icon(Icons.bookmark), label: AppText.tr("Të ruajtura", "Saved", "Зачувани")),
-          NavigationDestination(icon: Icon(Icons.info_outline), selectedIcon: Icon(Icons.info), label: AppText.tr("Info", "Info", "Информации")),
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: AppText.tr("Zbulo", "Discover", "Откриј")),
+          NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map), label: AppText.tr("Harta", "Map", "Мапа")),
+          NavigationDestination(icon: Icon(Icons.directions_walk_outlined), selectedIcon: Icon(Icons.directions_walk), label: AppText.tr("Aktivitete", "Activities", "Активности")),
+          NavigationDestination(icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront), label: AppText.tr("Bizneset", "Businesses", "Бизниси")),
+          NavigationDestination(icon: Icon(Icons.forum_outlined), selectedIcon: Icon(Icons.forum), label: AppText.tr("Komuniteti", "Community", "Заедница")),
+          NavigationDestination(icon: Icon(Icons.account_circle_outlined), selectedIcon: Icon(Icons.account_circle), label: AppText.tr("Llogaria", "Account", "Сметка")),
         ],
       ),
     );
@@ -111,9 +115,12 @@ class _MainScreenState extends State<MainScreen> {
                   tooltip: AppText.tr("Gjuha", "Language", "Јазик"),
                 ),
                 IconButton(
-                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AccountPage())),
-                  icon: const Icon(Icons.account_circle_outlined, color: forest, size: 28),
-                  tooltip: AppText.tr("Llogaria ime", "My account", "Моја сметка"),
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
+                    appBar: AppBar(title: Text(AppText.tr("Informacion", "Information", "Информации"))),
+                    body: _info(),
+                  ))),
+                  icon: const Icon(Icons.info_outline, color: forest),
+                  tooltip: AppText.tr("Informacion", "Information", "Информации"),
                 ),
               ],
             ),
@@ -394,6 +401,78 @@ class _MainScreenState extends State<MainScreen> {
       ])),
     ]);
   }
+
+
+  Widget _mapSection() => _sectionLanding(
+    icon: Icons.map_outlined,
+    title: AppText.tr("Harta turistike", "Tourist map", "Туристичка мапа"),
+    description: AppText.tr("Vendet turistike, shtigjet dhe pikat e interesit të Malit Sharr do të mblidhen këtu.", "Tourist places, trails and points of interest across Mali Sharr will be brought together here.", "Туристичките места, патеките и точките од интерес на Мали Шар ќе бидат прикажани тука."),
+    items: [AppText.tr("Liqeni i Bardhë", "White Lake", "Бело Езеро"), AppText.tr("Liqeni i Zi", "Black Lake", "Црно Езеро"), AppText.tr("Rudoka e Madhe", "Great Rudoka", "Голема Рудока"), AppText.tr("Novo Sellë", "Novo Selo", "Ново Село")],
+    note: AppText.tr("Harta interaktive dhe navigimi GPS do të shtohen në fazën e hartës.", "The interactive map and GPS navigation will be added in the map phase.", "Интерактивната мапа и GPS навигацијата ќе бидат додадени во фазата за мапа."),
+  );
+
+  Widget _activitiesSection() => _sectionLanding(
+    icon: Icons.hiking,
+    title: AppText.tr("Aktivitete", "Activities", "Активности"),
+    description: AppText.tr("Përvoja dhe aventura që vizitorët mund të zbulojnë në zonën e Malit Sharr.", "Experiences and adventures visitors can discover in the Mali Sharr area.", "Доживувања и авантури што посетителите можат да ги откријат во областа на Мали Шар."),
+    items: [AppText.tr("Ecje malore", "Hiking", "Планинарење"), AppText.tr("Kalërim", "Horse riding", "Јавање коњи"), AppText.tr("Çiklizëm", "Cycling", "Велосипедизам"), AppText.tr("Kamping", "Camping", "Кампување"), AppText.tr("Peshkim", "Fishing", "Риболов")],
+    note: AppText.tr("Detajet, vështirësia, kohëzgjatja dhe rezervimet do të shtohen në fazën e aktiviteteve.", "Details, difficulty, duration and bookings will be added in the activities phase.", "Деталите, тежината, времетраењето и резервациите ќе бидат додадени во фазата за активности."),
+  );
+
+  Widget _businessesSection() => ListView(
+    padding: const EdgeInsets.fromLTRB(20, 24, 20, 30),
+    children: [
+      Text(AppText.tr("Bizneset lokale", "Local businesses", "Локални бизниси"), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: forest)),
+      const SizedBox(height: 8),
+      Text(AppText.tr("Gjej shërbime dhe biznese në zonën e Malit Sharr.", "Find services and businesses in the Mali Sharr area.", "Најдете услуги и бизниси во областа на Мали Шар."), style: const TextStyle(color: Colors.black54)),
+      const SizedBox(height: 18),
+      _businessCategory(Icons.restaurant_outlined, AppText.tr("Restorante dhe kafene", "Restaurants and cafes", "Ресторани и кафулиња")),
+      _businessCategory(Icons.hotel_outlined, AppText.tr("Akomodim", "Accommodation", "Сместување")),
+      _businessCategory(Icons.agriculture_outlined, AppText.tr("Fermat dhe produktet lokale", "Farms and local products", "Фарми и локални производи")),
+      _businessCategory(Icons.directions_bus_outlined, AppText.tr("Transport dhe guida", "Transport and guides", "Превоз и водичи")),
+      const SizedBox(height: 14),
+      FilledButton.icon(
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvertisingPage())),
+        icon: const Icon(Icons.campaign_outlined),
+        label: Text(AppText.tr("Regjistro biznesin për reklamim", "Register a business for advertising", "Регистрирајте бизнис за рекламирање")),
+      ),
+      const SizedBox(height: 8),
+      Text(AppText.tr("Kategoritë janë përgatitur; listimi publik i bizneseve të miratuara do të lidhet në fazën pasuese.", "Categories are ready; the public directory of approved businesses will be connected in the next phase.", "Категориите се подготвени; јавниот список на одобрени бизниси ќе биде поврзан во следната фаза."), style: const TextStyle(fontSize: 12, color: Colors.black54)),
+    ],
+  );
+
+  Widget _businessCategory(IconData icon, String label) => Card(
+    color: Colors.white, elevation: 0, margin: const EdgeInsets.only(bottom: 9),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+    child: ListTile(leading: Icon(icon, color: leaf), title: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)), trailing: const Icon(Icons.chevron_right)),
+  );
+
+  Widget _communitySection() => ListView(
+    padding: const EdgeInsets.fromLTRB(20, 24, 20, 30),
+    children: [
+      Text(AppText.tr("Komuniteti", "Community", "Заедница"), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: forest)),
+      const SizedBox(height: 8),
+      Text(AppText.tr("Ndaj përvojat dhe bisedo me vizitorët e tjerë.", "Share experiences and connect with other visitors.", "Споделете искуства и поврзете се со други посетители."), style: const TextStyle(color: Colors.black54)),
+      const SizedBox(height: 20),
+      InfoCommentsSection(onSignIn: () => setState(() => tab = 5)),
+    ],
+  );
+
+  Widget _sectionLanding({required IconData icon, required String title, required String description, required List<String> items, required String note}) => ListView(
+    padding: const EdgeInsets.fromLTRB(20, 24, 20, 30),
+    children: [
+      Icon(icon, size: 48, color: leaf),
+      const SizedBox(height: 12),
+      Text(title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: forest)),
+      const SizedBox(height: 8),
+      Text(description, style: const TextStyle(color: Colors.black54, height: 1.45)),
+      const SizedBox(height: 20),
+      for (final item in items)
+        Card(elevation: 0, color: Colors.white, margin: const EdgeInsets.only(bottom: 9), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)), child: ListTile(leading: Icon(icon, color: leaf), title: Text(item, style: const TextStyle(fontWeight: FontWeight.w700)))),
+      const SizedBox(height: 10),
+      Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFE5EFE7), borderRadius: BorderRadius.circular(14)), child: Text(note, style: const TextStyle(color: forest, height: 1.4, fontSize: 12))),
+    ],
+  );
 
   Widget _saved() => _emptyPage(Icons.bookmark_outline, AppText.tr("Vendet e ruajtura", "Saved places", "Зачувани места"), AppText.tr("Ruaj vendet që dëshiron t’i vizitosh dhe gjeji këtu.", "Save the places you want to visit and find them here.", "Зачувајте ги местата што сакате да ги посетите и најдете ги тука."));
 
