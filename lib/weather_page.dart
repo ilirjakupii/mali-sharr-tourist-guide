@@ -71,7 +71,7 @@ class _WeatherPageState extends State<WeatherPage> {
   IconData _weatherIcon(int code) {
     if (code == 0) return Icons.wb_sunny_rounded;
     if (code <= 3) return Icons.cloud_queue_rounded;
-    if (code == 45 || code == 48) return Icons.foggy;
+    if (code == 45 || code == 48) return Icons.cloud_rounded;
     if (code >= 51 && code <= 67 || (code >= 80 && code <= 82)) return Icons.umbrella_rounded;
     if (code >= 71 && code <= 77 || code == 85 || code == 86) return Icons.ac_unit_rounded;
     if (code >= 95) return Icons.thunderstorm_rounded;
