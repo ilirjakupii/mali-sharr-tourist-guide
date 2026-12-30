@@ -1,149 +1,158 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'app_text.dart';
 
 const _adminForest = Color(0xFF174C3B);
 
-/// Admin dashboard layout preview.
-/// Do not expose business/payment data here until server-side authentication
-/// and role-based authorization have been configured.
-class BusinessAdminPage extends StatelessWidget {
+class BusinessAdminPage extends StatefulWidget {
   const BusinessAdminPage({super.key});
+
+  @override
+  State<BusinessAdminPage> createState() => _BusinessAdminPageState();
+}
+
+class _BusinessAdminPageState extends State<BusinessAdminPage> {
+  bool _checking = true;
+  bool _isAdmin = false;
+
+  String _tr(String sq, String en, String mk) => AppText.tr(sq, en, mk);
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAdmin();
+  }
+
+  Future<void> _checkAdmin() async {
+    final user = FirebaseAuth.instance.currentUser;
+    var allowed = false;
+    if (user != null) {
+      try {
+        final token = await user.getIdTokenResult(true);
+        allowed = token.claims?['admin'] == true;
+      } catch (_) {}
+    }
+    if (mounted) setState(() { _isAdmin = allowed; _checking = false; });
+  }
+
+  Future<void> _setStatus(String id, String status) async {
+    try {
+      await FirebaseFirestore.instance.collection('reports').doc(id).update({
+        'status': status,
+        'reviewedAt': FieldValue.serverTimestamp(),
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_tr('Statusi u ndryshua.', 'Report status updated.', 'Статусот е ажуриран.'))));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${_tr('Gabim gjatë ndryshimit', 'Could not update status', 'Грешка при ажурирање')}: $e')));
+    }
+  }
+
+  Future<void> _openMap(double lat, double lng) async {
+    final uri = Uri.parse('https://www.google.com/maps/search/?api=1&query=$lat,$lng');
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  String _date(dynamic value) {
+    if (value is Timestamp) {
+      final d = value.toDate().toLocal();
+      return '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}  ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    }
+    return _tr('Në pritje të datës', 'Date pending', 'Се чека датум');
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(AppText.tr("Administrimi – Mali Sharr", "Administration – Mali Sharr", "Администрација – Мали Шар"))),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE4EFE7),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Row(
-              children: [
-                Icon(Icons.admin_panel_settings_outlined, color: _adminForest, size: 34),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    AppText.tr("Paneli i administrimit", "Administration panel", "Административен панел"),
-                    style: TextStyle(
-                      color: _adminForest,
-                      fontSize: 21,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            AppText.tr("Pamje paraprake", "Preview", "Преглед"),
-            style: TextStyle(color: _adminForest, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            AppText.tr("Këto seksione do të shfaqin të dhënat reale pasi të lidhet databaza dhe të aktivizohet hyrja e sigurt për administratorin.", "These sections will show real data once the database is connected and secure administrator sign-in is enabled.", "Овие делови ќе прикажуваат вистински податоци откако ќе се поврзе базата и ќе се овозможи безбедна најава за администраторот."),
-            style: TextStyle(color: Colors.black54, height: 1.45),
-          ),
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              _MetricPreview(icon: Icons.store_outlined, label: AppText.tr("Biznese", "Businesses", "Бизниси"), value: '—'),
-              _MetricPreview(icon: Icons.campaign_outlined, label: AppText.tr("Reklama aktive", "Active ads", "Активни реклами"), value: '—'),
-              _MetricPreview(icon: Icons.autorenew, label: AppText.tr("Abonime", "Subscriptions", "Претплати"), value: '—'),
-              _MetricPreview(icon: Icons.euro_outlined, label: AppText.tr("Të ardhura", "Revenue", "Приходи"), value: '—'),
-            ],
-          ),
-          const SizedBox(height: 22),
-          _section(
-            icon: Icons.business_outlined,
-            title: AppText.tr("Bizneset", "Businesses", "Бизниси"),
-            description: AppText.tr("Profili, kategoria, kontakti dhe statusi i miratimit.", "Profile, category, contact and approval status.", "Профил, категорија, контакт и статус на одобрување."),
-          ),
-          _section(
-            icon: Icons.receipt_long_outlined,
-            title: AppText.tr("Pagesat", "Payments", "Плаќања"),
-            description: AppText.tr("Pagesat njëherëshe, data dhe historiku i transaksioneve.", "One-time payments, dates and transaction history.", "Еднократни плаќања, датуми и историја на трансакции."),
-          ),
-          _section(
-            icon: Icons.subscriptions_outlined,
-            title: AppText.tr("Abonimet", "Subscriptions", "Претплати"),
-            description: AppText.tr("Abonimet mujore, rinovimet dhe anulimet.", "Monthly subscriptions, renewals and cancellations.", "Месечни претплати, обновувања и откажувања."),
-          ),
-          _section(
-            icon: Icons.calendar_month_outlined,
-            title: AppText.tr("Skadimi i reklamave", "Ad expiry", "Истекување на рекламите"),
-            description: AppText.tr("Data e fillimit dhe përfundimit; çaktivizimi pas skadimit.", "Start and end dates; deactivation after expiry.", "Датум на почеток и крај; деактивирање по истекот."),
-          ),
-          _section(
-            icon: Icons.bar_chart_outlined,
-            title: AppText.tr("Të ardhurat", "Revenue", "Приходи"),
-            description: AppText.tr("Përmbledhje mujore dhe totale e të ardhurave.", "Monthly and total revenue summary.", "Месечен и вкупен преглед на приходите."),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            AppText.tr("Siguria: paneli nuk duhet të përdoret për administrim real derisa të vendoset autentikimi dhe autorizimi në server. Nuk shfaqen ose ruhen ende pagesa reale.", "Security: this panel must not be used for real administration until server-side authentication and authorization are configured. No real payments are displayed or stored yet.", "Безбедност: овој панел не смее да се користи за вистинско администрирање додека не се постават автентикација и овластување на серверот. Сè уште не се прикажуваат или чуваат вистински плаќања."),
-            style: TextStyle(fontSize: 12, color: Colors.black54, height: 1.4),
-          ),
-        ],
+      appBar: AppBar(
+        title: Text(_tr('Paneli i administratorit', 'Administrator panel', 'Администраторски панел')),
+        actions: [IconButton(tooltip: _tr('Rifresko', 'Refresh', 'Освежи'), onPressed: () => setState(() { _checking = true; _isAdmin = false; _checkAdmin(); }), icon: const Icon(Icons.refresh))],
       ),
+      body: _checking
+          ? const Center(child: CircularProgressIndicator())
+          : !_isAdmin
+              ? Center(child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.lock_outline, size: 56, color: Colors.redAccent),
+                    const SizedBox(height: 12),
+                    Text(_tr('Qasje e ndaluar', 'Access denied', 'Пристапот е одбиен'), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    Text(_tr('Kjo faqe hapet vetëm për llogaritë me rolin administrator të caktuar në Firebase.', 'This page is available only to accounts with the administrator role assigned in Firebase.', 'Оваа страница е достапна само за сметки со администраторска улога поставена во Firebase.'), textAlign: TextAlign.center),
+                  ]),
+                ))
+              : _reports(),
     );
   }
 
-  Widget _section({
-    required IconData icon,
-    required String title,
-    required String description,
-  }) =>
-      Card(
-        color: Colors.white,
-        elevation: 0,
-        margin: const EdgeInsets.only(bottom: 9),
-        child: ListTile(
-          leading: Icon(icon, color: _adminForest),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-          subtitle: Text(description),
-          trailing: const Icon(Icons.lock_outline, color: Colors.black38),
-        ),
-      );
-}
-
-class _MetricPreview extends StatelessWidget {
-  const _MetricPreview({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: 155,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: const Color(0xFFE7EAE4)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, color: _adminForest),
-              const SizedBox(height: 10),
-              Text(value, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
-              Text(label, style: const TextStyle(color: Colors.black54, fontSize: 12)),
-            ],
-          ),
-        ),
-      );
+  Widget _reports() {
+    final stream = FirebaseFirestore.instance.collection('reports').orderBy('createdAt', descending: true).snapshots();
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: stream,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('${_tr('Nuk mund të lexohen raportet', 'Could not load reports', 'Не може да се вчитаат пријавите')}: ${snapshot.error}')));
+        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        final docs = snapshot.data!.docs;
+        final fresh = docs.where((d) => (d.data()['status'] ?? 'new') == 'new').length;
+        return ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Card(
+              color: const Color(0xFFE6F0E9),
+              child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [
+                const Icon(Icons.report_problem_outlined, color: _adminForest, size: 32),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_tr('Raportimet e vizitorëve', 'Visitor reports', 'Пријави од посетители'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _adminForest)),
+                  Text('${docs.length} ${_tr('raporte gjithsej', 'total reports', 'вкупно пријави')} • $fresh ${_tr('të reja', 'new', 'нови')}', style: const TextStyle(color: _adminForest)),
+                ])),
+              ])),
+            ),
+            const SizedBox(height: 12),
+            if (docs.isEmpty)
+              Padding(padding: const EdgeInsets.all(30), child: Text(_tr('Nuk ka ende raportime.', 'There are no reports yet.', 'Сè уште нема пријави.'), textAlign: TextAlign.center))
+            else
+              ...docs.map((doc) {
+                final data = doc.data();
+                final type = (data['type'] ?? _tr('Pa kategori', 'Uncategorized', 'Без категорија')).toString();
+                final description = (data['description'] ?? '').toString();
+                final status = (data['status'] ?? 'new').toString();
+                final lat = (data['latitude'] as num?)?.toDouble();
+                final lng = (data['longitude'] as num?)?.toDouble();
+                final statusLabel = status == 'resolved'
+                    ? _tr('Zgjidhur', 'Resolved', 'Решено')
+                    : status == 'reviewed'
+                        ? _tr('Në shqyrtim', 'Under review', 'Во разгледување')
+                        : _tr('E re', 'New', 'Нова');
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Expanded(child: Text(type, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+                      Chip(label: Text(statusLabel), visualDensity: VisualDensity.compact),
+                    ]),
+                    Text(_date(data['createdAt']), style: const TextStyle(color: Colors.black54, fontSize: 12)),
+                    const SizedBox(height: 8),
+                    Text(description),
+                    if (lat != null && lng != null) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(onPressed: () => _openMap(lat, lng), icon: const Icon(Icons.map_outlined), label: Text(_tr('Hap lokacionin në hartë', 'Open location in map', 'Отвори локација на мапа'))),
+                    ],
+                    const Divider(height: 20),
+                    Wrap(spacing: 8, runSpacing: 8, children: [
+                      OutlinedButton(onPressed: status == 'reviewed' ? null : () => _setStatus(doc.id, 'reviewed'), child: Text(_tr('Në shqyrtim', 'Mark reviewed', 'Во разгледување'))),
+                      FilledButton(onPressed: status == 'resolved' ? null : () => _setStatus(doc.id, 'resolved'), child: Text(_tr('U zgjidh', 'Resolve', 'Означи како решено'))),
+                      TextButton(onPressed: status == 'new' ? null : () => _setStatus(doc.id, 'new'), child: Text(_tr('Rihap', 'Reopen', 'Повторно отвори'))),
+                    ]),
+                  ])),
+                );
+              }),
+          ],
+        );
+      },
+    );
+  }
 }
