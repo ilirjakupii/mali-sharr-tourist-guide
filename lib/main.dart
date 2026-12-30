@@ -12,6 +12,7 @@ import 'app_settings.dart';
 import 'settings_page.dart';
 import 'navigation_page.dart';
 import 'weather_page.dart';
+import 'safety_guide_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -833,6 +834,12 @@ class _MainScreenState extends State<MainScreen> {
       const SizedBox(height: 8),
       Text(AppText.tr("Ndaj përvojat dhe bisedo me vizitorët e tjerë.", "Share experiences and connect with other visitors.", "Споделете искуства и поврзете се со други посетители."), style: const TextStyle(color: Colors.black54)),
       const SizedBox(height: 20),
+      FilledButton.icon(
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SafetyGuidePage())),
+        icon: const Icon(Icons.health_and_safety_outlined),
+        label: Text(AppText.tr("Siguria, SOS dhe raportimet", "Safety, SOS & reports", "Безбедност, SOS и пријави")),
+      ),
+      const SizedBox(height: 14),
       InfoCommentsSection(onSignIn: () => setState(() => tab = 5)),
     ],
   );
