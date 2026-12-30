@@ -769,8 +769,31 @@ class _MainScreenState extends State<MainScreen> {
     children: [
       Text(AppText.tr("Bizneset lokale", "Local businesses", "Локални бизниси"), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: forest)),
       const SizedBox(height: 8),
-      Text(AppText.tr("Gjej shërbime dhe biznese në zonën e Malit Sharr.", "Find services and businesses in the Mali Sharr area.", "Најдете услуги и бизниси во областа на Мали Шар."), style: const TextStyle(color: Colors.black54)),
+      Text(AppText.tr("Gjej biznese lokale dhe shërbime në zonën e Malit Sharr.", "Discover local businesses and services in the Mali Sharr area.", "Откријте локални бизниси и услуги во областа на Мали Шар."), style: const TextStyle(color: Colors.black54)),
       const SizedBox(height: 18),
+      Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(17),
+          gradient: const LinearGradient(colors: [forest, Color(0xFF397A61)]),
+        ),
+        child: Row(children: [
+          const Icon(Icons.campaign_outlined, color: Colors.white, size: 30),
+          const SizedBox(width: 12),
+          Expanded(child: Text(AppText.tr("Bizneset që reklamojnë në Mali Sharr", "Businesses advertising on Mali Sharr", "Бизниси што се рекламираат на Мали Шар"), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800))),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      _publicBusinessListings(),
+      const SizedBox(height: 16),
+      FilledButton.icon(
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvertisingPage())),
+        icon: const Icon(Icons.add_business_outlined),
+        label: Text(AppText.tr("Regjistro biznesin për reklamim", "Register a business for advertising", "Регистрирајте бизнис за рекламирање")),
+      ),
+      const SizedBox(height: 22),
+      Text(AppText.tr("Vende dhe shërbime lokale", "Local places and services", "Локални места и услуги"), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: forest)),
+      const SizedBox(height: 8),
       _businessCategory(Icons.restaurant_outlined, AppText.tr("Restorante dhe kafene", "Restaurants and cafes", "Ресторани и кафулиња")),
       _businessPlace(
         icon: Icons.local_cafe,
@@ -789,19 +812,8 @@ class _MainScreenState extends State<MainScreen> {
       const SizedBox(height: 8),
       _businessCategory(Icons.agriculture_outlined, AppText.tr("Fermat dhe produktet lokale", "Farms and local products", "Фарми и локални производи")),
       _businessCategory(Icons.directions_bus_outlined, AppText.tr("Transport dhe guida", "Transport and guides", "Превоз и водичи")),
-      const SizedBox(height: 14),
-      _publicBusinessListings(),
-      const SizedBox(height: 14),
-      FilledButton.icon(
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvertisingPage())),
-        icon: const Icon(Icons.campaign_outlined),
-        label: Text(AppText.tr("Regjistro biznesin për reklamim", "Register a business for advertising", "Регистрирајте бизнис за рекламирање")),
-      ),
-      const SizedBox(height: 8),
-      Text(AppText.tr("Kategoritë janë përgatitur; listimi publik i bizneseve të miratuara do të lidhet në fazën pasuese.", "Categories are ready; the public directory of approved businesses will be connected in the next phase.", "Категориите се подготвени; јавниот список на одобрени бизниси ќе биде поврзан во следната фаза."), style: const TextStyle(fontSize: 12, color: Colors.black54)),
     ],
   );
-
 
   Widget _publicBusinessListings() => StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
     stream: FirebaseFirestore.instance.collection('public_business_listings').snapshots(),
@@ -817,12 +829,20 @@ class _MainScreenState extends State<MainScreen> {
         final data = doc.data();
         final expiry = data['trialEndsAt'];
         return data['status'] == 'active' && expiry is Timestamp && expiry.toDate().isAfter(now);
-      }).toList();
-      if (docs.isEmpty) return const SizedBox.shrink();
+      }).toList()
+        ..sort((a, b) {
+          final at = a.data()['createdAt'];
+          final bt = b.data()['createdAt'];
+          if (at is Timestamp && bt is Timestamp) return bt.compareTo(at);
+          return 0;
+        });
+      if (docs.isEmpty) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Text(AppText.tr("Ende nuk ka biznese me reklamim aktiv.", "There are no active advertised businesses yet.", "Сè уште нема активно рекламирани бизниси."), style: const TextStyle(color: Colors.black54)),
+        );
+      }
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(AppText.tr("Biznese të regjistruara", "Registered businesses", "Регистрирани бизниси"),
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: forest)),
-        const SizedBox(height: 8),
         ...docs.map((doc) {
           final data = doc.data();
           final name = (data['businessName'] ?? '').toString();
@@ -830,15 +850,31 @@ class _MainScreenState extends State<MainScreen> {
           final description = (data['description'] ?? '').toString();
           final phone = (data['phone'] ?? '').toString();
           final address = (data['address'] ?? '').toString();
+          final website = (data['website'] ?? '').toString();
+          final social = (data['social'] ?? '').toString();
+          final photoUrl = (data['photoUrl'] ?? '').toString();
           return Card(
             color: Colors.white,
-            elevation: 0,
-            margin: const EdgeInsets.only(bottom: 9),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-            child: ListTile(
-              leading: const CircleAvatar(backgroundColor: Color(0xFFE5EFE7), child: Icon(Icons.storefront_outlined, color: forest)),
-              title: Text(name, style: const TextStyle(fontWeight: FontWeight.w800)),
-              subtitle: Text([category, description, address, phone].where((v) => v.trim().isNotEmpty).join(' • '), maxLines: 3, overflow: TextOverflow.ellipsis),
+            elevation: 1,
+            margin: const EdgeInsets.only(bottom: 10),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (photoUrl.startsWith('https://'))
+                  ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.network(photoUrl, width: 76, height: 76, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(width: 76, height: 76, child: Icon(Icons.storefront, size: 35))))
+                else
+                  const CircleAvatar(radius: 38, child: Icon(Icons.storefront_outlined, size: 32)),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(name, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                  if (category.isNotEmpty) Text(category, style: const TextStyle(color: leaf, fontWeight: FontWeight.w700, fontSize: 12)),
+                  if (description.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(description, maxLines: 4, overflow: TextOverflow.ellipsis)),
+                  if (address.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 5), child: Text(address, style: const TextStyle(color: Colors.black54, fontSize: 12))),
+                  if (phone.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text(phone, style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.w600, fontSize: 12))),
+                  if (website.isNotEmpty || social.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 3), child: Text([website, social].where((v) => v.isNotEmpty).join(' • '), style: const TextStyle(color: Colors.blueGrey, fontSize: 12))),
+                ])),
+              ]),
             ),
           );
         }),
