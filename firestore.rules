@@ -18,12 +18,39 @@ service cloud.firestore {
     match /businesses/{businessId} {
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
-        && request.resource.data.status == 'pending';
+        && request.resource.data.status == 'active'
+        && request.resource.data.paymentPlan == 'free_trial'
+        && request.resource.data.paymentStatus == 'not_required'
+        && request.resource.data.durationDays == 2
+        && request.resource.data.trialEndsAt is timestamp
+        && request.resource.data.trialEndsAt > request.time
+        && request.resource.data.trialEndsAt <= request.time + duration.value(3, 'd');
       allow read: if signedIn()
         && (resource.data.ownerId == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
     }
 
+    match /public_business_listings/{businessId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'businessName', 'category', 'description', 'phone', 'address',
+          'website', 'social', 'photoUrl', 'status', 'trialEndsAt', 'createdAt'
+        ])
+        && request.resource.data.businessName is string
+        && request.resource.data.businessName.size() > 0
+        && request.resource.data.businessName.size() <= 100
+        && request.resource.data.description is string
+        && request.resource.data.description.size() > 0
+        && request.resource.data.description.size() <= 1500
+        && request.resource.data.phone is string
+        && request.resource.data.status == 'active'
+        && request.resource.data.trialEndsAt is timestamp
+        && request.resource.data.trialEndsAt > request.time
+        && request.resource.data.trialEndsAt <= request.time + duration.value(3, 'd')
+        && getAfter(/databases/$(database)/documents/businesses/$(businessId)).data.ownerId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
 
     match /reports/{reportId} {
       allow create: if signedIn()
@@ -41,7 +68,6 @@ service cloud.firestore {
     }
 
     match /comments/{commentId} {
-      // Everyone can read comments; only authenticated users can create them.
       allow read: if true;
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt'])
