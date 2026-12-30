@@ -1,7 +1,7 @@
 name: mali_sharr_tourist_guide
 description: Tourist guide for Novo Selo and Mali Sharr, North Macedonia.
 publish_to: 'none'
-version: 1.0.0+13
+version: 1.0.0+14
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
