@@ -708,7 +708,21 @@ class _MainScreenState extends State<MainScreen> {
       Text(AppText.tr("Gjej shërbime dhe biznese në zonën e Malit Sharr.", "Find services and businesses in the Mali Sharr area.", "Најдете услуги и бизниси во областа на Мали Шар."), style: const TextStyle(color: Colors.black54)),
       const SizedBox(height: 18),
       _businessCategory(Icons.restaurant_outlined, AppText.tr("Restorante dhe kafene", "Restaurants and cafes", "Ресторани и кафулиња")),
+      _businessPlace(
+        icon: Icons.local_cafe,
+        title: AppText.tr("Kaffe te Reka", "Kaffe te Reka", "Kaffe te Reka"),
+        subtitle: AppText.tr("Kafene në Novo Sellë", "Cafe in Novo Selo", "Кафуле во Ново Село"),
+        point: _kaffeTeReka,
+      ),
+      const SizedBox(height: 8),
       _businessCategory(Icons.hotel_outlined, AppText.tr("Akomodim", "Accommodation", "Сместување")),
+      _businessPlace(
+        icon: Icons.hotel,
+        title: "Mullajni",
+        subtitle: AppText.tr("Vend akomodimi", "Accommodation", "Сместување"),
+        point: _mullajni,
+      ),
+      const SizedBox(height: 8),
       _businessCategory(Icons.agriculture_outlined, AppText.tr("Fermat dhe produktet lokale", "Farms and local products", "Фарми и локални производи")),
       _businessCategory(Icons.directions_bus_outlined, AppText.tr("Transport dhe guida", "Transport and guides", "Превоз и водичи")),
       const SizedBox(height: 14),
@@ -720,6 +734,26 @@ class _MainScreenState extends State<MainScreen> {
       const SizedBox(height: 8),
       Text(AppText.tr("Kategoritë janë përgatitur; listimi publik i bizneseve të miratuara do të lidhet në fazën pasuese.", "Categories are ready; the public directory of approved businesses will be connected in the next phase.", "Категориите се подготвени; јавниот список на одобрени бизниси ќе биде поврзан во следната фаза."), style: const TextStyle(fontSize: 12, color: Colors.black54)),
     ],
+  );
+
+
+  Widget _businessPlace({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required LatLng point,
+  }) => Card(
+    color: Colors.white,
+    elevation: 0,
+    margin: const EdgeInsets.only(bottom: 9),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+    child: ListTile(
+      leading: Icon(icon, color: leaf),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.navigation_outlined, color: forest),
+      onTap: () => _openNavigation(point, title),
+    ),
   );
 
   Widget _businessCategory(IconData icon, String label) => Card(
