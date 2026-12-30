@@ -227,7 +227,14 @@ class _NavigationPageState extends State<NavigationPage> {
         }
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final trip = data['trip'] as Map<String, dynamic>?;
-        final legs = trip?['legs'] as List<dynamic>?;
+        if (trip == null) {
+          throw Exception(AppText.tr(
+            "Nuk u gjet itinerari për këtë destinacion.",
+            "No route was returned for this destination.",
+            "Не беше добиена рута до оваа дестинација.",
+          ));
+        }
+        final legs = trip['legs'] as List<dynamic>?;
         if (legs == null || legs.isEmpty) {
           final detail = trip?['status_message'] ?? data['error'];
           throw Exception(detail?.toString() ?? AppText.tr(
