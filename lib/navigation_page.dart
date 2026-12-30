@@ -33,6 +33,11 @@ class _NavigationPageState extends State<NavigationPage> {
   int _routeRequestId = 0;
   LatLng? _currentPosition;
   double _currentHeading = 0;
+  double? _currentAltitude;
+  double _currentSpeed = 0;
+  double? _offRouteMeters;
+  int _offRouteReadings = 0;
+  bool _offRouteWarning = false;
   List<LatLng> _routePoints = [];
   List<List<LatLng>> _alternatives = [];
   List<double> _altDistances = [], _altDurations = [];
@@ -391,18 +396,46 @@ class _NavigationPageState extends State<NavigationPage> {
         ),
       ).listen((updated) {
         if (!mounted) return;
+        final updatedPoint = LatLng(updated.latitude, updated.longitude);
+        final speed = updated.speed.isFinite && updated.speed > 0 ? updated.speed : 0.0;
+        double? distanceFromRoute;
+        if (_navigationActive && _routePoints.length > 1) {
+          distanceFromRoute = _distanceToNearestRoutePoint(updatedPoint, _routePoints);
+        }
         setState(() {
-          _currentPosition = LatLng(updated.latitude, updated.longitude);
-          if (updated.speed >= 0.8 && updated.heading.isFinite) {
+          _currentPosition = updatedPoint;
+          _currentAltitude = updated.altitude.isFinite ? updated.altitude : _currentAltitude;
+          _currentSpeed = speed;
+          if (speed >= 0.8 && updated.heading.isFinite) {
             _currentHeading = updated.heading * (3.141592653589793 / 180);
           }
+          if (distanceFromRoute != null) {
+            _offRouteMeters = distanceFromRoute;
+            if (distanceFromRoute > 60) {
+              _offRouteReadings++;
+              if (_offRouteReadings >= 3) _offRouteWarning = true;
+            } else {
+              _offRouteReadings = 0;
+              _offRouteWarning = false;
+            }
+          }
         });
-        if (_navigationActive) _mapController.move(LatLng(updated.latitude, updated.longitude), 16);
+        if (_navigationActive) _mapController.move(updatedPoint, 16);
       });
     } catch (e) {
       if (!mounted || requestId != _routeRequestId) return;
       setState(() { _loading = false; _error = e.toString().replaceFirst('Exception: ', ''); });
     }
+  }
+
+  double _distanceToNearestRoutePoint(LatLng point, List<LatLng> route) {
+    final calculator = const Distance();
+    var nearest = double.infinity;
+    for (final routePoint in route) {
+      final distance = calculator.as(LengthUnit.Meter, point, routePoint);
+      if (distance < nearest) nearest = distance;
+    }
+    return nearest;
   }
 
   List<LatLng> _decodePolyline6(String encoded) {
@@ -447,6 +480,18 @@ class _NavigationPageState extends State<NavigationPage> {
       return '${hours} h ${remaining} min';
     }
     return '$minutes min';
+  }
+
+  Widget _navigationMetric(IconData icon, String value, String label) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 19, color: _navForest),
+        const SizedBox(height: 3),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+        Text(label, style: const TextStyle(fontSize: 10, color: Colors.black54)),
+      ],
+    );
   }
 
   @override
@@ -513,6 +558,52 @@ class _NavigationPageState extends State<NavigationPage> {
               ),
             ],
           ),
+          if (_navigationActive)
+            Positioned(
+              left: 14,
+              right: 14,
+              top: 14,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Card(
+                    elevation: 4,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _navigationMetric(Icons.speed, _currentSpeed < 0.5 ? '0.0 km/h' : '${(_currentSpeed * 3.6).toStringAsFixed(1)} km/h',
+                            AppText.tr('Shpejtësia', 'Speed', 'Брзина')),
+                          _navigationMetric(Icons.terrain, _currentAltitude == null ? '—' : '${_currentAltitude!.round()} m',
+                            AppText.tr('Lartësia', 'Altitude', 'Надморска висина')),
+                          _navigationMetric(Icons.route, _offRouteMeters == null ? '—' : '${_offRouteMeters!.round()} m',
+                            AppText.tr('Nga shtegu', 'From route', 'Од рутата')),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (_offRouteWarning)
+                    Card(
+                      color: scheme.errorContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            Icon(Icons.warning_amber_rounded, color: scheme.onErrorContainer),
+                            const SizedBox(width: 9),
+                            Expanded(child: Text(
+                              AppText.tr('Kujdes! Duket se je larguar nga rruga e zgjedhur.',
+                                'Warning! You appear to have left the selected route.',
+                                'Внимание! Изгледа дека сте се оддалечиле од избраната рута.'),
+                              style: TextStyle(color: scheme.onErrorContainer, fontWeight: FontWeight.w700))),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           if (!_navigationActive)
             Positioned(
               left: 14,
