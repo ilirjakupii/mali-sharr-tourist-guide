@@ -34,6 +34,7 @@ class _NavigationPageState extends State<NavigationPage> {
   double? _durationSeconds;
   bool _loading = true;
   bool _walking = true;
+  bool _manualRoute = false;
   String? _error;
 
   @override
@@ -49,7 +50,60 @@ class _NavigationPageState extends State<NavigationPage> {
     super.dispose();
   }
 
+  void _startManualRoute() {
+    if (_currentPosition == null) {
+      _startNavigation();
+      return;
+    }
+    setState(() {
+      _manualRoute = true;
+      _routePoints = [_currentPosition!];
+      _distanceMeters = 0;
+      _durationSeconds = 0;
+      _error = null;
+      _loading = false;
+    });
+    _mapController.move(_currentPosition!, 15);
+  }
+
+  void _addManualPoint(LatLng point) {
+    if (!_manualRoute || _routePoints.isEmpty) return;
+    setState(() {
+      _routePoints = [..._routePoints, point];
+      _distanceMeters = _manualDistance(_routePoints);
+      _durationSeconds = (_distanceMeters! / 1000 / 4.5) * 3600;
+    });
+  }
+
+  double _manualDistance(List<LatLng> points) {
+    final calculator = const Distance();
+    var total = 0.0;
+    for (var i = 1; i < points.length; i++) {
+      total += calculator.as(LengthUnit.Meter, points[i - 1], points[i]);
+    }
+    return total;
+  }
+
+  void _finishManualRoute() {
+    if (!_manualRoute || _routePoints.isEmpty) return;
+    setState(() {
+      if (_routePoints.last != widget.destination) {
+        _routePoints = [..._routePoints, widget.destination];
+      }
+      _distanceMeters = _manualDistance(_routePoints);
+      _durationSeconds = (_distanceMeters! / 1000 / 4.5) * 3600;
+      _manualRoute = false;
+    });
+    _mapController.fitCamera(
+      CameraFit.bounds(
+        bounds: LatLngBounds.fromPoints(_routePoints),
+        padding: const EdgeInsets.fromLTRB(48, 130, 48, 190),
+      ),
+    );
+  }
+
   Future<void> _startNavigation() async {
+    if (_manualRoute) return;
     if (!mounted) return;
     setState(() {
       _loading = true;
@@ -277,6 +331,7 @@ class _NavigationPageState extends State<NavigationPage> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
+              onTap: (_, point) => _addManualPoint(point),
               initialCenter: widget.destination,
               initialZoom: 11,
               minZoom: 5,
@@ -343,7 +398,7 @@ class _NavigationPageState extends State<NavigationPage> {
                     Text(widget.destinationName,
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 10),
-                    SegmentedButton<bool>(
+                    if (!_manualRoute) SegmentedButton<bool>(
                       segments: [
                         ButtonSegment<bool>(
                           value: true,
@@ -363,6 +418,57 @@ class _NavigationPageState extends State<NavigationPage> {
                       },
                     ),
                     const SizedBox(height: 8),
+                    if (!_manualRoute)
+                      OutlinedButton.icon(
+                        onPressed: _startManualRoute,
+                        icon: const Icon(Icons.edit_road),
+                        label: Text(AppText.tr(
+                          "Zgjidh vetë rrugën në hartë",
+                          "Choose your own route on map",
+                          "Изберете сопствена рута на мапата",
+                        )),
+                      )
+                    else
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(AppText.tr(
+                            "Prek hartën për të shtuar pika në rrugën tënde.",
+                            "Tap the map to add points to your route.",
+                            "Допрете ја мапата за да додадете точки на вашата рута.",
+                          )),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              TextButton.icon(
+                                onPressed: _routePoints.length > 1
+                                    ? () => setState(() {
+                                        _routePoints = _routePoints.sublist(0, _routePoints.length - 1);
+                                        _distanceMeters = _manualDistance(_routePoints);
+                                        _durationSeconds = (_distanceMeters! / 1000 / 4.5) * 3600;
+                                      })
+                                    : null,
+                                icon: const Icon(Icons.undo),
+                                label: Text(AppText.tr("Hiq pikën", "Undo point", "Отстрани точка")),
+                              ),
+                              TextButton.icon(
+                                onPressed: _finishManualRoute,
+                                icon: const Icon(Icons.check),
+                                label: Text(AppText.tr("Përfundo", "Finish", "Заврши")),
+                              ),
+                              TextButton.icon(
+                                onPressed: () => setState(() {
+                                  _routePoints = [_currentPosition!];
+                                  _distanceMeters = 0;
+                                  _durationSeconds = 0;
+                                }),
+                                icon: const Icon(Icons.restart_alt),
+                                label: Text(AppText.tr("Rifillo", "Reset", "Ресетирај")),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     if (_loading)
                       Row(children: [
                         const SizedBox(width: 18, height: 18,
