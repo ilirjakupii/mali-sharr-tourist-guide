@@ -11,9 +11,14 @@ class WeatherPage extends StatefulWidget {
 }
 
 class _WeatherPageState extends State<WeatherPage> {
-  // Coordinates for Novo Selo, Bogovinje.
-  static const double latitude = 41.94449;
-  static const double longitude = 20.86272;
+  // Default location: Novo Selo, Bogovinje.
+  double _latitude = 41.94449;
+  double _longitude = 20.86272;
+  String _locationName = 'Novo Sellë';
+  final TextEditingController _searchController = TextEditingController();
+  List<Map<String, dynamic>> _searchResults = [];
+  bool _searching = false;
+  String? _searchError;
 
   Future<Map<String, dynamic>>? _forecast;
 
@@ -25,8 +30,8 @@ class _WeatherPageState extends State<WeatherPage> {
 
   Future<Map<String, dynamic>> _loadForecast() async {
     final uri = Uri.https('api.open-meteo.com', '/v1/forecast', {
-      'latitude': latitude.toString(),
-      'longitude': longitude.toString(),
+      'latitude': _latitude.toString(),
+      'longitude': _longitude.toString(),
       'daily': 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',
       'forecast_days': '7',
       'timezone': 'auto',
@@ -36,6 +41,68 @@ class _WeatherPageState extends State<WeatherPage> {
       throw Exception('Weather service unavailable');
     }
     return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  Future<void> _searchPlaces(String query) async {
+    if (query.trim().isEmpty) return;
+    setState(() {
+      _searching = true;
+      _searchError = null;
+      _searchResults = [];
+    });
+    try {
+      final uri = Uri.https('geocoding-api.open-meteo.com', '/v1/search', {
+        'name': query.trim(),
+        'count': '8',
+        'language': AppText.language == 'English' ? 'en' : AppText.language == 'Македонски' ? 'mk' : 'sq',
+        'format': 'json',
+      });
+      final response = await http.get(uri).timeout(const Duration(seconds: 15));
+      if (response.statusCode != 200) throw Exception('Search unavailable');
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final results = List<Map<String, dynamic>>.from(
+        (data['results'] as List? ?? []).map((e) => Map<String, dynamic>.from(e as Map)),
+      );
+      if (!mounted) return;
+      setState(() {
+        _searchResults = results;
+        _searchError = results.isEmpty
+            ? _tr('Nuk u gjet asnjë vend.', 'No places found.', 'Не е пронајдено место.')
+            : null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _searchError = _tr(
+        'Kërkimi nuk funksionoi. Kontrollo internetin.',
+        'Search failed. Check your internet connection.',
+        'Пребарувањето не успеа. Проверете ја интернет-врската.',
+      ));
+    } finally {
+      if (mounted) setState(() => _searching = false);
+    }
+  }
+
+  void _selectPlace(Map<String, dynamic> place) {
+    setState(() {
+      _latitude = (place['latitude'] as num).toDouble();
+      _longitude = (place['longitude'] as num).toDouble();
+      final name = place['name']?.toString() ?? '';
+      final admin = place['admin1']?.toString();
+      final country = place['country']?.toString();
+      _locationName = [name, admin, country]
+          .where((part) => part != null && part.isNotEmpty)
+          .join(', ');
+      _searchController.text = _locationName;
+      _searchResults = [];
+      _searchError = null;
+      _forecast = _loadForecast();
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _refresh() async {
@@ -132,6 +199,44 @@ class _WeatherPageState extends State<WeatherPage> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
+                TextField(
+                  controller: _searchController,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: _searchPlaces,
+                  decoration: InputDecoration(
+                    hintText: _tr('Kërko qytet ose fshat...', 'Search city or village...', 'Пребарај град или село...'),
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: IconButton(
+                      tooltip: _tr('Kërko', 'Search', 'Пребарај'),
+                      onPressed: () => _searchPlaces(_searchController.text),
+                      icon: const Icon(Icons.arrow_forward),
+                    ),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                ),
+                if (_searching) const Padding(
+                  padding: EdgeInsets.all(10),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+                if (_searchError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(_searchError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  ),
+                if (_searchResults.isNotEmpty)
+                  Card(
+                    elevation: 0,
+                    child: Column(
+                      children: _searchResults.map((place) => ListTile(
+                        leading: const Icon(Icons.location_on_outlined),
+                        title: Text(place['name']?.toString() ?? ''),
+                        subtitle: Text([place['admin1'], place['country']]
+                            .where((v) => v != null && v.toString().isNotEmpty)
+                            .join(', ')),
+                        onTap: () => _selectPlace(place),
+                      )).toList(),
+                    ),
+                  ),
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -149,7 +254,7 @@ class _WeatherPageState extends State<WeatherPage> {
                       Expanded(child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(_tr('Novo Sellë', 'Novo Selo', 'Ново Село'),
+                          Text(_locationName,
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 19)),
                           Text(_tr('Komuna e Bogovinës • Mali Sharr', 'Bogovinje Municipality • Sharr Mountains', 'Општина Боговиње • Шар Планина'),
                             style: const TextStyle(color: Colors.white70, fontSize: 12)),
