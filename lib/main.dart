@@ -528,7 +528,7 @@ class _MainScreenState extends State<MainScreen> {
                             Text(AppText.tr("Një nga pikat natyrore të Malit Sharr.", "A natural attraction in the Mali Sharr mountains.", "Природна атракција на планината Мали Шар."), style: const TextStyle(color: Colors.black54)),
                             const SizedBox(height: 14),
                             SizedBox(width: double.infinity, child: FilledButton.icon(
-                              onPressed: () => _openNavigation(_whiteLake),
+                              onPressed: () => _openNavigation(_whiteLake, AppText.tr("Liqeni i Bardhë", "White Lake", "Бело Езеро")),
                               icon: const Icon(Icons.directions),
                               label: Text(AppText.tr("Nis navigimin", "Start navigation", "Започни навигација")),
                             )),
