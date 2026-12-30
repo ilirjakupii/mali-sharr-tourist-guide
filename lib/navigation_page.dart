@@ -32,6 +32,7 @@ class _NavigationPageState extends State<NavigationPage> {
   int _searchRequestId = 0;
   int _routeRequestId = 0;
   LatLng? _currentPosition;
+  double _currentHeading = 0;
   List<LatLng> _routePoints = [];
   List<List<LatLng>> _alternatives = [];
   List<double> _altDistances = [], _altDurations = [];
@@ -392,6 +393,9 @@ class _NavigationPageState extends State<NavigationPage> {
         if (!mounted) return;
         setState(() {
           _currentPosition = LatLng(updated.latitude, updated.longitude);
+          if (updated.speed >= 0.8 && updated.heading.isFinite) {
+            _currentHeading = updated.heading * (3.141592653589793 / 180);
+          }
         });
         if (_navigationActive) _mapController.move(LatLng(updated.latitude, updated.longitude), 16);
       });
@@ -483,16 +487,22 @@ class _NavigationPageState extends State<NavigationPage> {
                   if (_currentPosition != null)
                     Marker(
                       point: _currentPosition!,
-                      width: 24,
-                      height: 24,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.blue,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 5)],
-                        ),
-                      ),
+                      width: 42,
+                      height: 42,
+                      child: _navigationActive
+                          ? Transform.rotate(
+                              angle: _currentHeading,
+                              child: const Icon(Icons.navigation, color: Colors.blue, size: 38,
+                                shadows: [Shadow(color: Colors.white, blurRadius: 5)]),
+                            )
+                          : Container(
+                              decoration: BoxDecoration(
+                                color: Colors.blue,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white, width: 3),
+                                boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 5)],
+                              ),
+                            ),
                     ),
                 ],
               ),
@@ -503,11 +513,12 @@ class _NavigationPageState extends State<NavigationPage> {
               ),
             ],
           ),
-          Positioned(
-            left: 14,
-            right: 14,
-            top: 14,
-            child: Card(
+          if (!_navigationActive)
+            Positioned(
+              left: 14,
+              right: 14,
+              top: 14,
+              child: Card(
               color: scheme.surface,
               elevation: 4,
               child: Padding(
