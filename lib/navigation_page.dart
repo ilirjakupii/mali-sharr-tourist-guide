@@ -514,12 +514,12 @@ class _NavigationPageState extends State<NavigationPage> {
                         ButtonSegment<bool>(
                           value: true,
                           icon: const Icon(Icons.directions_walk),
-                          label: Text(AppText.tr("Në këmbë", "Walking", "Пеш")),
+                          label: Text(AppText.tr("Në këmbë / Me kuaj", "On foot / Horseback", "Пеш / Со коњ")),
                         ),
                         ButtonSegment<bool>(
                           value: false,
                           icon: const Icon(Icons.directions_car),
-                          label: Text(AppText.tr("Me veturë", "Driving", "Со автомобил")),
+                          label: Text(AppText.tr("Me veturë / Me ATV", "By car / ATV", "Со автомобил / ATV")),
                         ),
                       ],
                       selected: {_walking},
