@@ -481,12 +481,12 @@ class _MainScreenState extends State<MainScreen> {
 
   static const LatLng _whiteLake = LatLng(41.95015, 20.79306);
 
-  void _openNavigation(LatLng destination) {
+  void _openNavigation([LatLng? destination, String destinationName = '']) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => NavigationPage(
           destination: destination,
-          destinationName: AppText.tr("Liqeni i Bardhë", "White Lake", "Бело Езеро"),
+          destinationName: destinationName,
         ),
       ),
     );
@@ -582,7 +582,7 @@ class _MainScreenState extends State<MainScreen> {
         right: 14, bottom: 18,
         child: FloatingActionButton.extended(
           heroTag: 'white_lake_navigation',
-          onPressed: () => _openNavigation(_whiteLake),
+          onPressed: () => _openNavigation(),
           backgroundColor: forest,
           foregroundColor: Colors.white,
           icon: const Icon(Icons.navigation),
