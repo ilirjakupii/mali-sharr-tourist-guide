@@ -100,26 +100,34 @@ class _NavigationPageState extends State<NavigationPage> {
           ],
           "costing": "pedestrian",
           "units": "kilometers",
-          "shape_format": "geojson"
+          "directions_type": "instructions"
         };
-        final url = Uri.https(
-          'valhalla1.openstreetmap.de',
-          '/route',
-          {'json': jsonEncode(request)},
-        );
-        final response = await http.get(url).timeout(const Duration(seconds: 30));
+        final url = Uri.https('valhalla1.openstreetmap.de', '/route');
+        // Valhalla's route endpoint accepts a JSON POST request.
+        final response = await http.post(
+          url,
+          headers: const {'Content-Type': 'application/json'},
+          body: jsonEncode(request),
+        ).timeout(const Duration(seconds: 35));
         if (response.statusCode != 200) {
-          throw Exception(AppText.tr(
+          String message = AppText.tr(
             "Shërbimi i navigimit në këmbë nuk u përgjigj. Provo përsëri.",
             "The walking route service did not respond. Please try again.",
             "Услугата за пешачка навигација не одговори. Обидете се повторно.",
-          ));
+          );
+          try {
+            final errorData = jsonDecode(response.body) as Map<String, dynamic>;
+            final detail = errorData['error'] ?? errorData['status_message'];
+            if (detail != null) message = detail.toString();
+          } catch (_) {}
+          throw Exception(message);
         }
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final trip = data['trip'] as Map<String, dynamic>?;
         final legs = trip?['legs'] as List<dynamic>?;
         if (legs == null || legs.isEmpty) {
-          throw Exception(AppText.tr(
+          final detail = trip?['status_message'] ?? data['error'];
+          throw Exception(detail?.toString() ?? AppText.tr(
             "Nuk u gjet shteg për këmbësorë deri te ky destinacion.",
             "No pedestrian path was found to this destination.",
             "Не беше пронајдена пешачка патека до оваа дестинација.",
@@ -128,15 +136,16 @@ class _NavigationPageState extends State<NavigationPage> {
         points = [];
         for (final item in legs) {
           final leg = item as Map<String, dynamic>;
-          final shape = leg['shape'] as Map<String, dynamic>;
-          final coordinates = shape['coordinates'] as List<dynamic>;
-          points.addAll(coordinates.map((pair) {
-            final coordinate = pair as List<dynamic>;
-            return LatLng(
-              (coordinate[1] as num).toDouble(),
-              (coordinate[0] as num).toDouble(),
-            );
-          }));
+          final encodedShape = leg['shape'] as String?;
+          if (encodedShape == null || encodedShape.isEmpty) continue;
+          points.addAll(_decodePolyline6(encodedShape));
+        }
+        if (points.isEmpty) {
+          throw Exception(AppText.tr(
+            "Nuk u morën koordinatat e shtegut. Provo përsëri.",
+            "The walking route did not contain usable path coordinates. Try again.",
+            "Пешачката рута нема употребливи координати. Обидете се повторно.",
+          ));
         }
         final summary = trip!['summary'] as Map<String, dynamic>;
         distanceMeters = (summary['length'] as num).toDouble() * 1000;
@@ -210,6 +219,35 @@ class _NavigationPageState extends State<NavigationPage> {
         _error = e.toString().replaceFirst('Exception: ', '');
       });
     }
+  }
+
+  List<LatLng> _decodePolyline6(String encoded) {
+    final points = <LatLng>[];
+    var index = 0;
+    var latitude = 0;
+    var longitude = 0;
+
+    int readValue() {
+      var result = 0;
+      var shift = 0;
+      int chunk;
+      do {
+        if (index >= encoded.length) {
+          throw const FormatException('Invalid encoded route geometry');
+        }
+        chunk = encoded.codeUnitAt(index++) - 63;
+        result |= (chunk & 0x1f) << shift;
+        shift += 5;
+      } while (chunk >= 0x20);
+      return (result & 1) != 0 ? ~(result >> 1) : (result >> 1);
+    }
+
+    while (index < encoded.length) {
+      latitude += readValue();
+      longitude += readValue();
+      points.add(LatLng(latitude / 1000000, longitude / 1000000));
+    }
+    return points;
   }
 
   String _formatDistance(double meters) {
