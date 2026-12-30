@@ -11,6 +11,7 @@ import 'info_comments_section.dart';
 import 'app_settings.dart';
 import 'settings_page.dart';
 import 'navigation_page.dart';
+import 'offline_map_tile_layer.dart';
 import 'weather_page.dart';
 import 'safety_guide_page.dart';
 
@@ -643,10 +644,7 @@ class _MainScreenState extends State<MainScreen> {
           maxZoom: 18,
         ),
         children: [
-          TileLayer(
-            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'com.malisharr.touristguide',
-          ),
+          const OfflineMapTileLayer(),
           MarkerLayer(
             markers: [
               _landmarkMarker(
