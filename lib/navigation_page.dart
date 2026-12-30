@@ -12,13 +12,13 @@ import 'app_text.dart';
 const Color _navForest = Color(0xFF174C3B);
 
 class NavigationPage extends StatefulWidget {
-  final LatLng destination;
+  final LatLng? destination;
   final String destinationName;
 
   const NavigationPage({
     super.key,
-    required this.destination,
-    required this.destinationName,
+    this.destination,
+    this.destinationName = '',
   });
 
   @override
@@ -30,6 +30,14 @@ class _NavigationPageState extends State<NavigationPage> {
   StreamSubscription<Position>? _positionSubscription;
   LatLng? _currentPosition;
   List<LatLng> _routePoints = [];
+  List<List<LatLng>> _alternatives = [];
+  List<double> _altDistances = [], _altDurations = [];
+  int _selectedAlt = 0;
+  LatLng? _target;
+  String _targetName = '';
+  final TextEditingController _search = TextEditingController();
+  List<Map<String,dynamic>> _results = [];
+  bool _searching = false;
   double? _distanceMeters;
   double? _durationSeconds;
   bool _loading = true;
@@ -40,12 +48,15 @@ class _NavigationPageState extends State<NavigationPage> {
   @override
   void initState() {
     super.initState();
+    _target = widget.destination;
+    _targetName = widget.destinationName;
     WidgetsBinding.instance.addPostFrameCallback((_) => _startNavigation());
   }
 
   @override
   void dispose() {
     _positionSubscription?.cancel();
+    _search.dispose();
     _mapController.dispose();
     super.dispose();
   }
@@ -87,8 +98,8 @@ class _NavigationPageState extends State<NavigationPage> {
   void _finishManualRoute() {
     if (!_manualRoute || _routePoints.isEmpty) return;
     setState(() {
-      if (_routePoints.last != widget.destination) {
-        _routePoints = [..._routePoints, widget.destination];
+      if (_target != null && _routePoints.last != _target) {
+        _routePoints = [..._routePoints, _target!];
       }
       _distanceMeters = _manualDistance(_routePoints);
       _durationSeconds = (_distanceMeters! / 1000 / 4.5) * 3600;
@@ -102,8 +113,44 @@ class _NavigationPageState extends State<NavigationPage> {
     );
   }
 
+  Future<void> _getPositionOnly() async {
+    try {
+      final p = await Geolocator.getCurrentPosition(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high));
+      if (!mounted) return;
+      setState(() { _currentPosition = LatLng(p.latitude,p.longitude); _loading = false; });
+      _mapController.move(_currentPosition!,13);
+      _positionSubscription = Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high,distanceFilter:10)).listen((p) { if(mounted) setState(()=>_currentPosition=LatLng(p.latitude,p.longitude)); });
+    } catch(e) { if(mounted) setState(()=>_loading=false); }
+  }
+
+  Future<void> _searchForPlace(String q) async {
+    if(q.trim().length<2){setState(()=>_results=[]);return;}
+    setState(()=>_searching=true);
+    try {
+      final uri=Uri.https('nominatim.openstreetmap.org','/search',{'q':q.trim(),'format':'jsonv2','limit':'6'});
+      final response=await http.get(uri,headers:const {'User-Agent':'MaliSharrTouristGuide/1.0','Accept-Language':'sq,en,mk'}).timeout(const Duration(seconds:20));
+      if(response.statusCode!=200) throw Exception('Search failed');
+      final data=jsonDecode(response.body) as List<dynamic>;
+      if(mounted)setState(()=>_results=data.cast<Map<String,dynamic>>());
+    } catch(_) {} finally {if(mounted)setState(()=>_searching=false);}
+  }
+
+  void _choosePlace(Map<String,dynamic> place) {
+    final p=LatLng(double.parse(place['lat'].toString()),double.parse(place['lon'].toString()));
+    final name=(place['display_name']??'').toString().split(',').take(3).join(',');
+    setState(()=>{_target=p,_targetName=name,_search.text=name,_results=[],_routePoints=[],_alternatives=[]});
+    _mapController.move(p,14); _startNavigation();
+  }
+
+  void _chooseMapPoint(LatLng p) {
+    if(_manualRoute){_addManualPoint(p);return;}
+    setState(()=>{_target=p,_targetName=AppText.tr('Pika e zgjedhur në hartë','Map point selected','Избрана точка на мапата'),_search.text=AppText.tr('Pika e zgjedhur në hartë','Map point selected','Избрана точка на мапата'),_results=[],_alternatives=[]});
+    _startNavigation();
+  }
+
   Future<void> _startNavigation() async {
     if (_manualRoute) return;
+    if (_target == null) { await _getPositionOnly(); return; }
     if (!mounted) return;
     setState(() {
       _loading = true;
@@ -137,6 +184,8 @@ class _NavigationPageState extends State<NavigationPage> {
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
       );
       final origin = LatLng(position.latitude, position.longitude);
+      final destination = _target;
+      if (destination == null) return;
       if (!mounted) return;
       setState(() => _currentPosition = origin);
       _mapController.move(origin, 13);
@@ -150,11 +199,11 @@ class _NavigationPageState extends State<NavigationPage> {
         final request = {
           "locations": [
             {"lat": origin.latitude, "lon": origin.longitude},
-            {"lat": widget.destination.latitude, "lon": widget.destination.longitude}
+            {"lat": destination.latitude, "lon": destination.longitude}
           ],
           "costing": "pedestrian",
           "units": "kilometers",
-          "directions_type": "instructions"
+          "directions_type": "instructions", "alternates": 2
         };
         final url = Uri.https('valhalla1.openstreetmap.de', '/route');
         // Valhalla's route endpoint accepts a JSON POST request.
@@ -188,12 +237,17 @@ class _NavigationPageState extends State<NavigationPage> {
           ));
         }
         points = [];
-        for (final item in legs) {
-          final leg = item as Map<String, dynamic>;
-          final encodedShape = leg['shape'] as String?;
-          if (encodedShape == null || encodedShape.isEmpty) continue;
-          points.addAll(_decodePolyline6(encodedShape));
+        _alternatives = []; _altDistances = []; _altDurations = [];
+        final candidates = <Map<String,dynamic>>[trip];
+        if(data['alternates'] is List){ for(final a in data['alternates']) { if(a is Map<String,dynamic>) candidates.add(a['trip'] is Map<String,dynamic> ? a['trip'] as Map<String,dynamic> : a); } }
+        for(final candidate in candidates){
+          final candidateLegs=candidate['legs'] as List<dynamic>?; if(candidateLegs==null)continue;
+          final candidatePoints=<LatLng>[];
+          for(final item in candidateLegs){final shape=(item as Map<String,dynamic>)['shape'] as String?;if(shape!=null&&shape.isNotEmpty)candidatePoints.addAll(_decodePolyline6(shape));}
+          final summary=candidate['summary'] as Map<String,dynamic>?;
+          if(candidatePoints.isNotEmpty&&summary!=null){_alternatives.add(candidatePoints);_altDistances.add((summary['length'] as num).toDouble()*1000);_altDurations.add((summary['time'] as num).toDouble());}
         }
+        if(_alternatives.isNotEmpty){points=_alternatives.first;distanceMeters=_altDistances.first;durationSeconds=_altDurations.first;}
         if (points.isEmpty) {
           throw Exception(AppText.tr(
             "Nuk u morën koordinatat e shtegut. Provo përsëri.",
@@ -208,8 +262,8 @@ class _NavigationPageState extends State<NavigationPage> {
         final url = Uri.parse(
           'https://router.project-osrm.org/route/v1/driving/'
           '${origin.longitude},${origin.latitude};'
-          '${widget.destination.longitude},${widget.destination.latitude}'
-          '?overview=full&geometries=geojson',
+          '${destination.longitude},${destination.latitude}'
+          '?overview=full&geometries=geojson&alternatives=true',
         );
         final response = await http.get(url).timeout(const Duration(seconds: 25));
         if (response.statusCode != 200) {
@@ -228,19 +282,15 @@ class _NavigationPageState extends State<NavigationPage> {
             "Не беше пронајдена соодветна патна рута до оваа дестинација.",
           ));
         }
-        final route = routes.first as Map<String, dynamic>;
-        final geometry = route['geometry']['coordinates'] as List<dynamic>;
-        points = geometry.map((point) {
-          final pair = point as List<dynamic>;
-          return LatLng((pair[1] as num).toDouble(), (pair[0] as num).toDouble());
-        }).toList();
-        distanceMeters = (route['distance'] as num).toDouble();
-        durationSeconds = (route['duration'] as num).toDouble();
+        _alternatives=[];_altDistances=[];_altDurations=[];
+        for(final item in routes){final route=item as Map<String,dynamic>;final geometry=route['geometry']['coordinates'] as List<dynamic>;final rp=geometry.map((point){final pair=point as List<dynamic>;return LatLng((pair[1] as num).toDouble(),(pair[0] as num).toDouble());}).toList();_alternatives.add(rp);_altDistances.add((route['distance'] as num).toDouble());_altDurations.add((route['duration'] as num).toDouble());}
+        points=_alternatives.first;distanceMeters=_altDistances.first;durationSeconds=_altDurations.first;
       }
 
       if (!mounted) return;
       setState(() {
         _routePoints = points;
+        _selectedAlt = 0;
         _distanceMeters = distanceMeters;
         _durationSeconds = durationSeconds;
         _loading = false;
@@ -331,8 +381,8 @@ class _NavigationPageState extends State<NavigationPage> {
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              onTap: (_, point) => _addManualPoint(point),
-              initialCenter: widget.destination,
+              onTap: (_, point) => _chooseMapPoint(point),
+              initialCenter: _currentPosition ?? const LatLng(41.93,20.91),
               initialZoom: 11,
               minZoom: 5,
               maxZoom: 19,
@@ -342,20 +392,14 @@ class _NavigationPageState extends State<NavigationPage> {
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.malisharr.touristguide',
               ),
-              if (_routePoints.isNotEmpty)
-                PolylineLayer(
-                  polylines: [
-                    Polyline(
-                      points: _routePoints,
-                      strokeWidth: 6,
-                      color: _navForest,
-                    ),
-                  ],
-                ),
+              if (_alternatives.isNotEmpty && !_manualRoute)
+                PolylineLayer(polylines: [for(var i=0;i<_alternatives.length;i++) Polyline(points:_alternatives[i],strokeWidth:i==_selectedAlt?6:4,color:i==_selectedAlt?_navForest:Colors.blueGrey.withOpacity(.55))])
+              else if (_routePoints.isNotEmpty)
+                PolylineLayer(polylines:[Polyline(points:_routePoints,strokeWidth:6,color:_navForest)]),
               MarkerLayer(
                 markers: [
                   Marker(
-                    point: widget.destination,
+                    point: _target!,
                     width: 48,
                     height: 48,
                     child: const Icon(Icons.location_on, color: Colors.red, size: 42),
@@ -395,9 +439,13 @@ class _NavigationPageState extends State<NavigationPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(widget.destinationName,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 10),
+                    Text(AppText.tr('Ku dëshiron të shkosh?','Where do you want to go?','Каде сакате да одите?'),style: const TextStyle(fontSize:17,fontWeight:FontWeight.bold)),
+                    const SizedBox(height:8),
+                    TextField(controller:_search,onChanged:_searchForPlace,decoration:InputDecoration(prefixIcon:const Icon(Icons.search),hintText:AppText.tr('Kërko vendin ose adresën','Search place or address','Пребарај место или адреса'),suffixIcon:_searching?const Padding(padding:EdgeInsets.all(12),child:SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2))):null,isDense:true,border:const OutlineInputBorder())),
+                    if(_results.isNotEmpty) Container(constraints:const BoxConstraints(maxHeight:140),child:ListView(shrinkWrap:true,children:_results.map((p)=>ListTile(dense:true,leading:const Icon(Icons.place),title:Text((p['display_name']??'').toString(),maxLines:2,overflow:TextOverflow.ellipsis),onTap:()=>_choosePlace(p))).toList())),
+                    Text(AppText.tr('Ose prek një pikë në hartë për destinacion.','Or tap a point on the map to set destination.','Или допрете точка на мапата за дестинација.'),style:Theme.of(context).textTheme.bodySmall),
+                    if(_targetName.isNotEmpty) Text(_targetName,maxLines:1,overflow:TextOverflow.ellipsis),
+                    const SizedBox(height:10),
                     if (!_manualRoute) SegmentedButton<bool>(
                       segments: [
                         ButtonSegment<bool>(
@@ -469,6 +517,7 @@ class _NavigationPageState extends State<NavigationPage> {
                           ),
                         ],
                       ),
+                    if(_alternatives.length>1&&!_manualRoute) Wrap(spacing:6,children:[for(var i=0;i<_alternatives.length;i++) ChoiceChip(selected:_selectedAlt==i,label:Text(AppText.tr('Rruga ${i+1}: ${_formatDistance(_altDistances[i])}','Route ${i+1}: ${_formatDistance(_altDistances[i])}','Рута ${i+1}: ${_formatDistance(_altDistances[i])}')),onSelected:(_){setState(()=>{_selectedAlt=i,_routePoints=_alternatives[i],_distanceMeters=_altDistances[i],_durationSeconds=_altDurations[i]});_mapController.fitCamera(CameraFit.bounds(bounds:LatLngBounds.fromPoints(_routePoints),padding:const EdgeInsets.fromLTRB(48,150,48,190)));})]),
                     if (_loading)
                       Row(children: [
                         const SizedBox(width: 18, height: 18,
