@@ -138,13 +138,13 @@ class _NavigationPageState extends State<NavigationPage> {
   void _choosePlace(Map<String,dynamic> place) {
     final p=LatLng(double.parse(place['lat'].toString()),double.parse(place['lon'].toString()));
     final name=(place['display_name']??'').toString().split(',').take(3).join(',');
-    setState(()=>{_target=p,_targetName=name,_search.text=name,_results=[],_routePoints=[],_alternatives=[]});
+    setState(() { _target=p; _targetName=name; _search.text=name; _results=[]; _routePoints=[]; _alternatives=[]; });
     _mapController.move(p,14); _startNavigation();
   }
 
   void _chooseMapPoint(LatLng p) {
     if(_manualRoute){_addManualPoint(p);return;}
-    setState(()=>{_target=p,_targetName=AppText.tr('Pika e zgjedhur në hartë','Map point selected','Избрана точка на мапата'),_search.text=AppText.tr('Pika e zgjedhur në hartë','Map point selected','Избрана точка на мапата'),_results=[],_alternatives=[]});
+    setState(() { _target=p; _targetName=AppText.tr('Pika e zgjedhur në hartë','Map point selected','Избрана точка на мапата'); _search.text=_targetName; _results=[]; _alternatives=[]; });
     _startNavigation();
   }
 
@@ -398,7 +398,7 @@ class _NavigationPageState extends State<NavigationPage> {
                 PolylineLayer(polylines:[Polyline(points:_routePoints,strokeWidth:6,color:_navForest)]),
               MarkerLayer(
                 markers: [
-                  Marker(
+                  if (_target != null) Marker(
                     point: _target!,
                     width: 48,
                     height: 48,
@@ -517,7 +517,7 @@ class _NavigationPageState extends State<NavigationPage> {
                           ),
                         ],
                       ),
-                    if(_alternatives.length>1&&!_manualRoute) Wrap(spacing:6,children:[for(var i=0;i<_alternatives.length;i++) ChoiceChip(selected:_selectedAlt==i,label:Text(AppText.tr('Rruga ${i+1}: ${_formatDistance(_altDistances[i])}','Route ${i+1}: ${_formatDistance(_altDistances[i])}','Рута ${i+1}: ${_formatDistance(_altDistances[i])}')),onSelected:(_){setState(()=>{_selectedAlt=i,_routePoints=_alternatives[i],_distanceMeters=_altDistances[i],_durationSeconds=_altDurations[i]});_mapController.fitCamera(CameraFit.bounds(bounds:LatLngBounds.fromPoints(_routePoints),padding:const EdgeInsets.fromLTRB(48,150,48,190)));})]),
+                    if(_alternatives.length>1&&!_manualRoute) Wrap(spacing:6,children:[for(var i=0;i<_alternatives.length;i++) ChoiceChip(selected:_selectedAlt==i,label:Text(AppText.tr('Rruga ${i+1}: ${_formatDistance(_altDistances[i])}','Route ${i+1}: ${_formatDistance(_altDistances[i])}','Рута ${i+1}: ${_formatDistance(_altDistances[i])}')),onSelected:(_){setState(() { _selectedAlt=i; _routePoints=_alternatives[i]; _distanceMeters=_altDistances[i]; _durationSeconds=_altDurations[i]; });_mapController.fitCamera(CameraFit.bounds(bounds:LatLngBounds.fromPoints(_routePoints),padding:const EdgeInsets.fromLTRB(48,150,48,190)));})]),
                     if (_loading)
                       Row(children: [
                         const SizedBox(width: 18, height: 18,
