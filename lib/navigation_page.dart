@@ -28,6 +28,9 @@ class NavigationPage extends StatefulWidget {
 class _NavigationPageState extends State<NavigationPage> {
   final MapController _mapController = MapController();
   StreamSubscription<Position>? _positionSubscription;
+  Timer? _searchDebounce;
+  int _searchRequestId = 0;
+  int _routeRequestId = 0;
   LatLng? _currentPosition;
   List<LatLng> _routePoints = [];
   List<List<LatLng>> _alternatives = [];
@@ -56,25 +59,24 @@ class _NavigationPageState extends State<NavigationPage> {
   @override
   void dispose() {
     _positionSubscription?.cancel();
+    _searchDebounce?.cancel();
+    _searchRequestId++;
+    _routeRequestId++;
     _search.dispose();
     _mapController.dispose();
     super.dispose();
   }
 
-  void _startManualRoute() {
-    if (_currentPosition == null) {
-      _startNavigation();
-      return;
-    }
+  Future<void> _startManualRoute() async {
+    if (_currentPosition == null) await _getPositionOnly();
+    if (!mounted || _currentPosition == null) return;
+    final here = _currentPosition!;
     setState(() {
-      _manualRoute = true;
-      _routePoints = [_currentPosition!];
-      _distanceMeters = 0;
-      _durationSeconds = 0;
-      _error = null;
-      _loading = false;
+      _manualRoute = true; _routePoints = [here];
+      _alternatives = []; _altDistances = []; _altDurations = [];
+      _distanceMeters = 0; _durationSeconds = 0; _error = null; _loading = false;
     });
-    _mapController.move(_currentPosition!, 15);
+    _mapController.move(here, 15);
   }
 
   void _addManualPoint(LatLng point) {
@@ -97,64 +99,119 @@ class _NavigationPageState extends State<NavigationPage> {
 
   void _finishManualRoute() {
     if (!_manualRoute || _routePoints.isEmpty) return;
+    final finishedPoints = List<LatLng>.from(_routePoints);
+    if (_target != null && finishedPoints.last != _target) finishedPoints.add(_target!);
+    if (finishedPoints.length < 2) {
+      setState(() => _error = AppText.tr(
+        'Shto të paktën një pikë tjetër në hartë para përfundimit.',
+        'Add at least one more point on the map before finishing.',
+        'Додадете барем уште една точка на мапата пред да завршите.',
+      ));
+      return;
+    }
+    final distance = _manualDistance(finishedPoints);
     setState(() {
-      if (_target != null && _routePoints.last != _target) {
-        _routePoints = [..._routePoints, _target!];
-      }
-      _distanceMeters = _manualDistance(_routePoints);
-      _durationSeconds = (_distanceMeters! / 1000 / 4.5) * 3600;
-      _manualRoute = false;
+      _routePoints = finishedPoints; _distanceMeters = distance;
+      _durationSeconds = (distance / 1000 / 4.5) * 3600;
+      _manualRoute = false; _error = null;
     });
-    _mapController.fitCamera(
-      CameraFit.bounds(
-        bounds: LatLngBounds.fromPoints(_routePoints),
-        padding: const EdgeInsets.fromLTRB(48, 130, 48, 190),
-      ),
-    );
+    _mapController.fitCamera(CameraFit.bounds(
+      bounds: LatLngBounds.fromPoints(finishedPoints),
+      padding: const EdgeInsets.fromLTRB(48, 130, 48, 190),
+    ));
   }
 
   Future<void> _getPositionOnly() async {
+    if (!mounted) return;
+    setState(() { _loading = true; _error = null; });
     try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        throw Exception(AppText.tr('Aktivizo GPS-in në telefon dhe provo përsëri.','Turn on your phone location service and try again.','Вклучете ја локацијата на телефонот и обидете се повторно.'));
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+        throw Exception(AppText.tr('Lejo qasjen në lokacion për aplikacionin Mali Sharr.','Allow location access for the Mali Sharr app.','Дозволете пристап до локацијата за апликацијата Mali Sharr.'));
+      }
       final p = await Geolocator.getCurrentPosition(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high));
       if (!mounted) return;
-      setState(() { _currentPosition = LatLng(p.latitude,p.longitude); _loading = false; });
-      _mapController.move(_currentPosition!,13);
-      _positionSubscription = Geolocator.getPositionStream(locationSettings: const LocationSettings(accuracy: LocationAccuracy.high,distanceFilter:10)).listen((p) { if(mounted) setState(()=>_currentPosition=LatLng(p.latitude,p.longitude)); });
-    } catch(e) { if(mounted) setState(()=>_loading=false); }
+      final here = LatLng(p.latitude, p.longitude);
+      setState(() { _currentPosition = here; _loading = false; _error = null; });
+      _mapController.move(here, 13);
+      await _positionSubscription?.cancel();
+      _positionSubscription = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 10),
+      ).listen((p) {
+        if (mounted) setState(() => _currentPosition = LatLng(p.latitude, p.longitude));
+      });
+    } catch (e) {
+      if (mounted) setState(() { _loading = false; _error = e.toString().replaceFirst('Exception: ', ''); });
+    }
   }
 
-  Future<void> _searchForPlace(String q) async {
-    if(q.trim().length<2){setState(()=>_results=[]);return;}
-    setState(()=>_searching=true);
+  void _searchForPlace(String q) {
+    _searchDebounce?.cancel();
+    final id = ++_searchRequestId;
+    if (q.trim().length < 3) {
+      setState(() { _results = []; _searching = false; });
+      return;
+    }
+    setState(() => _searching = true);
+    _searchDebounce = Timer(const Duration(milliseconds: 900), () => _performPlaceSearch(q, id));
+  }
+
+  Future<void> _performPlaceSearch(String q, int id) async {
     try {
-      final uri=Uri.https('nominatim.openstreetmap.org','/search',{'q':q.trim(),'format':'jsonv2','limit':'6'});
-      final response=await http.get(uri,headers:const {'User-Agent':'MaliSharrTouristGuide/1.0','Accept-Language':'sq,en,mk'}).timeout(const Duration(seconds:20));
-      if(response.statusCode!=200) throw Exception('Search failed');
-      final data=jsonDecode(response.body) as List<dynamic>;
-      if(mounted)setState(()=>_results=data.cast<Map<String,dynamic>>());
-    } catch(_) {} finally {if(mounted)setState(()=>_searching=false);}
+      final uri = Uri.https('nominatim.openstreetmap.org', '/search', {'q': q.trim(), 'format': 'jsonv2', 'limit': '6'});
+      final response = await http.get(uri, headers: const {
+        'User-Agent': 'MaliSharrTouristGuide/1.0', 'Accept-Language': 'sq,en,mk',
+      }).timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) throw Exception('Search service unavailable');
+      final data = jsonDecode(response.body) as List<dynamic>;
+      if (!mounted || id != _searchRequestId) return;
+      setState(() => _results = data.cast<Map<String, dynamic>>());
+    } catch (_) {
+      if (mounted && id == _searchRequestId) setState(() => _results = []);
+    } finally {
+      if (mounted && id == _searchRequestId) setState(() => _searching = false);
+    }
   }
 
   void _choosePlace(Map<String,dynamic> place) {
     final p=LatLng(double.parse(place['lat'].toString()),double.parse(place['lon'].toString()));
     final name=(place['display_name']??'').toString().split(',').take(3).join(',');
-    setState(() { _target=p; _targetName=name; _search.text=name; _results=[]; _routePoints=[]; _alternatives=[]; });
-    _mapController.move(p,14); _startNavigation();
+    _searchDebounce?.cancel();
+    _searchRequestId++;
+    setState(() {
+      _target = p; _targetName = name; _search.text = name; _results = [];
+      _routePoints = []; _alternatives = []; _altDistances = []; _altDurations = [];
+    });
+    _mapController.move(p,14);
+    _startNavigation();
   }
 
   void _chooseMapPoint(LatLng p) {
     if(_manualRoute){_addManualPoint(p);return;}
-    setState(() { _target=p; _targetName=AppText.tr('Pika e zgjedhur në hartë','Map point selected','Избрана точка на мапата'); _search.text=_targetName; _results=[]; _alternatives=[]; });
+    _searchDebounce?.cancel();
+    _searchRequestId++;
+    setState(() {
+      _target = p;
+      _targetName = AppText.tr('Pika e zgjedhur në hartë','Map point selected','Избрана точка на мапата');
+      _search.text = _targetName; _results = [];
+      _routePoints = []; _alternatives = []; _altDistances = []; _altDurations = [];
+    });
     _startNavigation();
   }
 
   Future<void> _startNavigation() async {
     if (_manualRoute) return;
+    final requestId = ++_routeRequestId;
     if (_target == null) { await _getPositionOnly(); return; }
     if (!mounted) return;
     setState(() {
-      _loading = true;
-      _error = null;
+      _loading = true; _error = null;
+      _routePoints = []; _alternatives = []; _altDistances = []; _altDurations = [];
+      _distanceMeters = null; _durationSeconds = null; _selectedAlt = 0;
     });
 
     try {
@@ -212,6 +269,7 @@ class _NavigationPageState extends State<NavigationPage> {
           headers: const {'Content-Type': 'application/json'},
           body: jsonEncode(request),
         ).timeout(const Duration(seconds: 35));
+        if (!mounted || requestId != _routeRequestId) return;
         if (response.statusCode != 200) {
           String message = AppText.tr(
             "Shërbimi i navigimit në këmbë nuk u përgjigj. Provo përsëri.",
@@ -273,6 +331,7 @@ class _NavigationPageState extends State<NavigationPage> {
           '?overview=full&geometries=geojson&alternatives=true',
         );
         final response = await http.get(url).timeout(const Duration(seconds: 25));
+        if (!mounted || requestId != _routeRequestId) return;
         if (response.statusCode != 200) {
           throw Exception(AppText.tr(
             "Shërbimi i rrugëve nuk u përgjigj. Provo përsëri.",
@@ -324,11 +383,8 @@ class _NavigationPageState extends State<NavigationPage> {
         });
       });
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = e.toString().replaceFirst('Exception: ', '');
-      });
+      if (!mounted || requestId != _routeRequestId) return;
+      setState(() { _loading = false; _error = e.toString().replaceFirst('Exception: ', ''); });
     }
   }
 
