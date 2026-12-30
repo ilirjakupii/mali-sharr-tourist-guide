@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
 import 'app_text.dart';
+import 'offline_map_tile_layer.dart';
 
 const Color _navForest = Color(0xFF174C3B);
 
@@ -513,10 +514,7 @@ class _NavigationPageState extends State<NavigationPage> {
               maxZoom: 19,
             ),
             children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.malisharr.touristguide',
-              ),
+              const OfflineMapTileLayer(),
               if (_alternatives.isNotEmpty && !_manualRoute)
                 PolylineLayer(polylines: [for(var i=0;i<_alternatives.length;i++) Polyline(points:_alternatives[i],strokeWidth:i==_selectedAlt?6:4,color:i==_selectedAlt?_navForest:Colors.blueGrey.withOpacity(.55))])
               else if (_routePoints.isNotEmpty)
