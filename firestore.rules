@@ -24,6 +24,22 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'description', 'latitude', 'longitude', 'status', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.type is string
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 8
+        && request.resource.data.description.size() <= 1500
+        && request.resource.data.latitude is number
+        && request.resource.data.longitude is number
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
     match /comments/{commentId} {
       // Everyone can read comments; only authenticated users can create them.
       allow read: if true;
