@@ -46,6 +46,7 @@ class _NavigationPageState extends State<NavigationPage> {
   bool _loading = true;
   bool _walking = true;
   bool _manualRoute = false;
+  bool _navigationActive = false;
   String? _error;
 
   @override
@@ -203,13 +204,24 @@ class _NavigationPageState extends State<NavigationPage> {
     _startNavigation();
   }
 
+  void _beginNavigation() {
+    if (_routePoints.length < 2) return;
+    setState(() => _navigationActive = true);
+    final here = _currentPosition;
+    if (here != null) _mapController.move(here, 16);
+  }
+
+  void _stopNavigation() {
+    setState(() => _navigationActive = false);
+  }
+
   Future<void> _startNavigation() async {
     if (_manualRoute) return;
     final requestId = ++_routeRequestId;
     if (_target == null) { await _getPositionOnly(); return; }
     if (!mounted) return;
     setState(() {
-      _loading = true; _error = null;
+      _loading = true; _error = null; _navigationActive = false;
       _routePoints = []; _alternatives = []; _altDistances = []; _altDurations = [];
       _distanceMeters = null; _durationSeconds = null; _selectedAlt = 0;
     });
@@ -381,6 +393,7 @@ class _NavigationPageState extends State<NavigationPage> {
         setState(() {
           _currentPosition = LatLng(updated.latitude, updated.longitude);
         });
+        if (_navigationActive) _mapController.move(LatLng(updated.latitude, updated.longitude), 16);
       });
     } catch (e) {
       if (!mounted || requestId != _routeRequestId) return;
@@ -624,10 +637,28 @@ class _NavigationPageState extends State<NavigationPage> {
                 label: Text(AppText.tr("Provo përsëri", "Try again", "Обиди се повторно")),
               ),
             ),
+          if (!_loading && _error == null && _routePoints.length > 1 && !_manualRoute)
+            Positioned(
+              left: 14,
+              right: 78,
+              bottom: 20,
+              child: FilledButton.icon(
+                onPressed: _navigationActive ? _stopNavigation : _beginNavigation,
+                icon: Icon(_navigationActive ? Icons.stop_circle_outlined : Icons.navigation),
+                label: Text(_navigationActive
+                    ? AppText.tr("Ndalo navigimin", "Stop navigation", "Запри навигација")
+                    : AppText.tr("Nis navigimin", "Start navigation", "Започни навигација")),
+                style: FilledButton.styleFrom(
+                  backgroundColor: _navigationActive ? Colors.red.shade700 : _navForest,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                ),
+              ),
+            ),
           if (!_loading && _error == null)
             Positioned(
               right: 14,
-              bottom: 20,
+              bottom: _routePoints.length > 1 && !_manualRoute ? 88 : 20,
               child: FloatingActionButton(
                 heroTag: 'navigation_my_location',
                 onPressed: () {
