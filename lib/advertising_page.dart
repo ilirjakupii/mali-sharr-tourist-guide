@@ -48,59 +48,74 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppText.tr(
-        "Së pari krijo llogari ose hyr në llogari.",
-        "Create an account or sign in first.",
-        "Прво креирајте сметка или најавете се.",
+        "Për të reklamuar biznesin duhet të krijosh llogari ose të hysh në llogarinë tënde.",
+        "You must create an account or sign in to advertise a business.",
+        "За да рекламирате бизнис, мора да креирате сметка или да се најавите.",
       ))));
       return;
     }
 
     setState(() => _saving = true);
     try {
+      final db = FirebaseFirestore.instance;
+      // Prevent accounts that already used the trial before this one-time marker existed.
+      final previous = await db.collection('businesses')
+          .where('ownerId', isEqualTo: user.uid).limit(1).get();
+      if (previous.docs.isNotEmpty) {
+        throw StateError('trial-already-used');
+      }
+
+      final businessRef = db.collection('businesses').doc();
+      final publicRef = db.collection('public_business_listings').doc(businessRef.id);
+      final trialRef = db.collection('business_trial_eligibility').doc(user.uid);
       final now = DateTime.now();
-      final trialEndsAt = Timestamp.fromDate(now.add(const Duration(days: 2)));
-      final businessRef = FirebaseFirestore.instance.collection('businesses').doc();
-      final publicRef = FirebaseFirestore.instance.collection('public_business_listings').doc(businessRef.id);
+      final trialEndsAt = Timestamp.fromDate(now.add(const Duration(hours: 48)));
 
-      final privateData = <String, dynamic>{
-        'ownerId': user.uid,
-        'businessName': _name.text.trim(),
-        'category': _category,
-        'description': _description.text.trim(),
-        'phone': _phone.text.trim(),
-        'email': _email.text.trim(),
-        'address': _address.text.trim(),
-        'website': _website.text.trim(),
-        'social': _social.text.trim(),
-        'photoUrl': _photoUrl.text.trim(),
-        'paymentPlan': 'free_trial',
-        'durationDays': 2,
-        'status': 'active',
-        'paymentStatus': 'not_required',
-        'trialStartedAt': FieldValue.serverTimestamp(),
-        'trialEndsAt': trialEndsAt,
-        'createdAt': FieldValue.serverTimestamp(),
-      };
+      await db.runTransaction((transaction) async {
+        final trial = await transaction.get(trialRef);
+        if (trial.exists) throw StateError('trial-already-used');
 
-      // Public listing contains only business information intended for visitors.
-      final publicData = <String, dynamic>{
-        'businessName': _name.text.trim(),
-        'category': _category,
-        'description': _description.text.trim(),
-        'phone': _phone.text.trim(),
-        'address': _address.text.trim(),
-        'website': _website.text.trim(),
-        'social': _social.text.trim(),
-        'photoUrl': _photoUrl.text.trim(),
-        'status': 'active',
-        'trialEndsAt': trialEndsAt,
-        'createdAt': FieldValue.serverTimestamp(),
-      };
+        final privateData = <String, dynamic>{
+          'ownerId': user.uid,
+          'businessName': _name.text.trim(),
+          'category': _category,
+          'description': _description.text.trim(),
+          'phone': _phone.text.trim(),
+          'email': _email.text.trim(),
+          'address': _address.text.trim(),
+          'website': _website.text.trim(),
+          'social': _social.text.trim(),
+          'photoUrl': _photoUrl.text.trim(),
+          'paymentPlan': 'free_trial',
+          'durationDays': 2,
+          'status': 'active',
+          'paymentStatus': 'not_required',
+          'trialStartedAt': FieldValue.serverTimestamp(),
+          'trialEndsAt': trialEndsAt,
+          'createdAt': FieldValue.serverTimestamp(),
+        };
+        final publicData = <String, dynamic>{
+          'businessName': _name.text.trim(),
+          'category': _category,
+          'description': _description.text.trim(),
+          'phone': _phone.text.trim(),
+          'address': _address.text.trim(),
+          'website': _website.text.trim(),
+          'social': _social.text.trim(),
+          'photoUrl': _photoUrl.text.trim(),
+          'status': 'active',
+          'trialEndsAt': trialEndsAt,
+          'createdAt': FieldValue.serverTimestamp(),
+        };
 
-      final batch = FirebaseFirestore.instance.batch();
-      batch.set(businessRef, privateData);
-      batch.set(publicRef, publicData);
-      await batch.commit();
+        transaction.set(businessRef, privateData);
+        transaction.set(publicRef, publicData);
+        transaction.set(trialRef, {
+          'uid': user.uid,
+          'businessId': businessRef.id,
+          'usedAt': FieldValue.serverTimestamp(),
+        });
+      });
 
       if (!mounted) return;
       await showDialog<void>(
@@ -108,14 +123,20 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
         builder: (dialogContext) => AlertDialog(
           title: Text(AppText.tr("Biznesi u regjistrua!", "Business registered!", "Бизнисот е регистриран!")),
           content: Text(AppText.tr(
-            "Reklama jote është aktive për 2 ditë falas. Pas përfundimit të provës, reklama çaktivizohet automatikisht. Pagesat nuk janë të aktivizuara.",
-            "Your advertisement is active for 2 days free of charge. After the trial ends, it will be hidden automatically. Payments are not enabled.",
-            "Вашата реклама е активна 2 дена бесплатно. По пробниот период, рекламата автоматски ќе биде деактивирана. Плаќањата не се овозможени.",
+            "Reklama jote është aktive për 48 orë falas. Prova falas mund të përdoret vetëm një herë për llogari.",
+            "Your advertisement is active for 48 hours free of charge. The free trial can only be used once per account.",
+            "Вашата реклама е активна 48 часа бесплатно. Бесплатниот пробен период може да се користи само еднаш по сметка.",
           )),
           actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(AppText.tr("Në rregull", "OK", "Во ред")))],
         ),
       );
       if (mounted) Navigator.pop(context);
+    } on StateError catch (e) {
+      if (!mounted) return;
+      final alreadyUsed = e.message == 'trial-already-used';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(alreadyUsed
+        ? AppText.tr("Kjo llogari e ka përdorur tashmë provën falas 48-orëshe. Nuk mund të aktivizohet përsëri.", "This account has already used its 48-hour free trial. It cannot be activated again.", "Оваа сметка веќе го искористила бесплатниот пробен период од 48 часа. Не може повторно да се активира.")
+        : e.message.toString())));
     } on FirebaseException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(
@@ -213,9 +234,9 @@ class _AdvertisingPageState extends State<AdvertisingPage> {
                   style: const TextStyle(fontWeight: FontWeight.w900, color: _forest, fontSize: 16)),
                 const SizedBox(height: 5),
                 Text(AppText.tr(
-                  "Pa pagesë dhe pa kartelë bankare. Reklama aktivizohet menjëherë dhe hiqet automatikisht pas 48 orësh. Sistemi i pagesave do të shtohet më vonë.",
-                  "No payment and no bank card required. Your ad activates immediately and is automatically hidden after 48 hours. Payments will be added later.",
-                  "Без плаќање и без банкарска картичка. Рекламата се активира веднаш и автоматски се отстранува по 48 часа. Плаќањата ќе бидат додадени подоцна.",
+                  "Pa pagesë dhe pa kartelë bankare. Reklama aktivizohet menjëherë. Prova falas mund të përdoret vetëm një herë për llogari dhe përfundon pas 48 orësh. Sistemi i pagesave do të shtohet më vonë.",
+                  "No payment and no bank card required. Your ad activates immediately. The free trial can be used only once per account and ends after 48 hours. Payments will be added later.",
+                  "Без плаќање и без банкарска картичка. Рекламата се активира веднаш. Бесплатниот пробен период може да се користи само еднаш по сметка и завршува по 48 часа. Плаќањата ќе бидат додадени подоцна.",
                 ), style: const TextStyle(height: 1.4, color: Colors.black87)),
               ])),
             ]),
