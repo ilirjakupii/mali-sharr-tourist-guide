@@ -483,6 +483,9 @@ class _MainScreenState extends State<MainScreen> {
   static const LatLng _titoPeak = LatLng(41.99194, 20.79806);
   static const LatLng _blackLake = LatLng(41.92610, 20.79270);
   static const LatLng _greatRudoka = LatLng(41.91881, 20.77612);
+  // Approximate pins; adjust after checking the exact Google Maps locations.
+  static const LatLng _kaffeTeReka = LatLng(41.94420, 20.85780);
+  static const LatLng _mullajni = LatLng(41.92500, 20.83500);
 
   void _openNavigation([LatLng? destination, String destinationName = '']) {
     Navigator.of(context).push(
@@ -624,6 +627,28 @@ class _MainScreenState extends State<MainScreen> {
                 descriptionMk: "Висок планински врв во масивот на Шар Планина.",
                 elevation: AppText.tr("Lartësia: 2,658 m", "Elevation: 2,658 m", "Надморска височина: 2.658 м"),
                 icon: Icons.terrain,
+              ),
+              _landmarkMarker(
+                point: _kaffeTeReka,
+                nameSq: "Kafene te Kaffe te Reka",
+                nameEn: "Kaffe te Reka Cafe",
+                nameMk: "Кафуле Kaffe te Reka",
+                descriptionSq: "Kafene lokale në Novo Sellë, pranë zonës së lumit. Koordinata orientuese – do të korrigjohet.",
+                descriptionEn: "Local cafe in Novo Selo, near the river area. Approximate location – to be corrected.",
+                descriptionMk: "Локално кафуле во Ново Село, во близина на реката. Приближна локација – ќе се коригира.",
+                elevation: AppText.tr("Kafene", "Cafe", "Кафуле"),
+                icon: Icons.local_cafe,
+              ),
+              _landmarkMarker(
+                point: _mullajni,
+                nameSq: "Mullajni",
+                nameEn: "Mullajni",
+                nameMk: "Муљајни",
+                descriptionSq: "Vend akomodimi dhe pushimi në zonën malore mbi Novo Sellën. Koordinata orientuese – do të korrigjohet.",
+                descriptionEn: "Accommodation and resting place in the mountain area above Novo Selo. Approximate location – to be corrected.",
+                descriptionMk: "Место за сместување и одмор во планинската област над Ново Село. Приближна локација – ќе се коригира.",
+                elevation: AppText.tr("Vend akomodimi", "Accommodation", "Сместување"),
+                icon: Icons.hotel,
               ),
             ],
           ),
