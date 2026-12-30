@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -789,6 +790,8 @@ class _MainScreenState extends State<MainScreen> {
       _businessCategory(Icons.agriculture_outlined, AppText.tr("Fermat dhe produktet lokale", "Farms and local products", "Фарми и локални производи")),
       _businessCategory(Icons.directions_bus_outlined, AppText.tr("Transport dhe guida", "Transport and guides", "Превоз и водичи")),
       const SizedBox(height: 14),
+      _publicBusinessListings(),
+      const SizedBox(height: 14),
       FilledButton.icon(
         onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AdvertisingPage())),
         icon: const Icon(Icons.campaign_outlined),
@@ -799,6 +802,49 @@ class _MainScreenState extends State<MainScreen> {
     ],
   );
 
+
+  Widget _publicBusinessListings() => StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+    stream: FirebaseFirestore.instance.collection('public_business_listings').snapshots(),
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Text(AppText.tr("Nuk mund të ngarkohen bizneset tani.", "Businesses cannot be loaded right now.", "Бизнисите не можат да се вчитаат сега."));
+      }
+      if (!snapshot.hasData) {
+        return const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator()));
+      }
+      final now = DateTime.now();
+      final docs = snapshot.data!.docs.where((doc) {
+        final data = doc.data();
+        final expiry = data['trialEndsAt'];
+        return data['status'] == 'active' && expiry is Timestamp && expiry.toDate().isAfter(now);
+      }).toList();
+      if (docs.isEmpty) return const SizedBox.shrink();
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(AppText.tr("Biznese të regjistruara", "Registered businesses", "Регистрирани бизниси"),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: forest)),
+        const SizedBox(height: 8),
+        ...docs.map((doc) {
+          final data = doc.data();
+          final name = (data['businessName'] ?? '').toString();
+          final category = (data['category'] ?? '').toString();
+          final description = (data['description'] ?? '').toString();
+          final phone = (data['phone'] ?? '').toString();
+          final address = (data['address'] ?? '').toString();
+          return Card(
+            color: Colors.white,
+            elevation: 0,
+            margin: const EdgeInsets.only(bottom: 9),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+            child: ListTile(
+              leading: const CircleAvatar(backgroundColor: Color(0xFFE5EFE7), child: Icon(Icons.storefront_outlined, color: forest)),
+              title: Text(name, style: const TextStyle(fontWeight: FontWeight.w800)),
+              subtitle: Text([category, description, address, phone].where((v) => v.trim().isNotEmpty).join(' • '), maxLines: 3, overflow: TextOverflow.ellipsis),
+            ),
+          );
+        }),
+      ]);
+    },
+  );
 
   Widget _businessPlace({
     required IconData icon,
