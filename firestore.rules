@@ -1,8 +1,13 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
 
     match /users/{userId} {
       allow create: if signedIn()
@@ -23,8 +28,7 @@ service cloud.firestore {
         && request.resource.data.paymentStatus == 'not_required'
         && request.resource.data.durationDays == 2
         && request.resource.data.trialEndsAt is timestamp
-        && request.resource.data.trialEndsAt > request.time
-        && request.resource.data.trialEndsAt <= request.time + duration.value(3, 'd');
+        && request.resource.data.trialEndsAt > request.time;
       allow read: if signedIn()
         && (resource.data.ownerId == request.auth.uid || isAdmin());
       allow update, delete: if isAdmin();
@@ -44,10 +48,10 @@ service cloud.firestore {
         && request.resource.data.description.size() > 0
         && request.resource.data.description.size() <= 1500
         && request.resource.data.phone is string
+        && request.resource.data.phone.size() > 0
         && request.resource.data.status == 'active'
         && request.resource.data.trialEndsAt is timestamp
         && request.resource.data.trialEndsAt > request.time
-        && request.resource.data.trialEndsAt <= request.time + duration.value(3, 'd')
         && getAfter(/databases/$(database)/documents/businesses/$(businessId)).data.ownerId == request.auth.uid;
       allow update, delete: if isAdmin();
     }
