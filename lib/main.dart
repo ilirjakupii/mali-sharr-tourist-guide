@@ -480,6 +480,9 @@ class _MainScreenState extends State<MainScreen> {
 
 
   static const LatLng _whiteLake = LatLng(41.95015, 20.79306);
+  static const LatLng _titoPeak = LatLng(41.99194, 20.79806);
+  static const LatLng _blackLake = LatLng(41.92610, 20.79270);
+  static const LatLng _greatRudoka = LatLng(41.91881, 20.77612);
 
   void _openNavigation([LatLng? destination, String destinationName = '']) {
     Navigator.of(context).push(
@@ -492,12 +495,82 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  Marker _landmarkMarker({
+    required LatLng point,
+    required String nameSq,
+    required String nameEn,
+    required String nameMk,
+    required String descriptionSq,
+    required String descriptionEn,
+    required String descriptionMk,
+    required String elevation,
+    required IconData icon,
+  }) {
+    final name = AppText.tr(nameSq, nameEn, nameMk);
+    return Marker(
+      point: point,
+      width: 190,
+      height: 76,
+      child: GestureDetector(
+        onTap: () => showModalBottomSheet(
+          context: context,
+          showDragHandle: true,
+          builder: (sheetContext) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 22),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Icon(icon, color: forest, size: 28),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(name, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: forest))),
+                  ]),
+                  const SizedBox(height: 6),
+                  Text(AppText.tr(descriptionSq, descriptionEn, descriptionMk), style: const TextStyle(color: Colors.black54)),
+                  const SizedBox(height: 6),
+                  Text(elevation, style: const TextStyle(fontWeight: FontWeight.w700, color: forest)),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => _openNavigation(point, name),
+                      icon: const Icon(Icons.directions),
+                      label: Text(AppText.tr("Nis navigimin", "Start navigation", "Започни навигација")),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: forest,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 5)],
+              ),
+              child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+            ),
+            Icon(icon, color: forest, size: 29),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _mapSection() => Stack(
     children: [
       FlutterMap(
         options: const MapOptions(
-          initialCenter: _whiteLake,
-          initialZoom: 12.5,
+          initialCenter: LatLng(41.9565, 20.7885),
+          initialZoom: 11.4,
           minZoom: 8,
           maxZoom: 18,
         ),
@@ -508,47 +581,49 @@ class _MainScreenState extends State<MainScreen> {
           ),
           MarkerLayer(
             markers: [
-              Marker(
+              _landmarkMarker(
                 point: _whiteLake,
-                width: 190,
-                height: 72,
-                child: GestureDetector(
-                  onTap: () => showModalBottomSheet(
-                    context: context,
-                    showDragHandle: true,
-                    builder: (sheetContext) => SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 22),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(AppText.tr("Liqeni i Bardhë", "White Lake", "Бело Езеро"), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w900, color: forest)),
-                            const SizedBox(height: 6),
-                            Text(AppText.tr("Një nga pikat natyrore të Malit Sharr.", "A natural attraction in the Mali Sharr mountains.", "Природна атракција на планината Мали Шар."), style: const TextStyle(color: Colors.black54)),
-                            const SizedBox(height: 14),
-                            SizedBox(width: double.infinity, child: FilledButton.icon(
-                              onPressed: () => _openNavigation(_whiteLake, AppText.tr("Liqeni i Bardhë", "White Lake", "Бело Езеро")),
-                              icon: const Icon(Icons.directions),
-                              label: Text(AppText.tr("Nis navigimin", "Start navigation", "Започни навигација")),
-                            )),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(color: forest, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 5)]),
-                        child: Text(AppText.tr("Liqeni i Bardhë", "White Lake", "Бело Езеро"), style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
-                      ),
-                      const Icon(Icons.location_on, color: forest, size: 30),
-                    ],
-                  ),
-                ),
+                nameSq: "Liqeni i Bardhë",
+                nameEn: "White Lake",
+                nameMk: "Бело Езеро",
+                descriptionSq: "Një nga pikat natyrore të Malit Sharr.",
+                descriptionEn: "A natural attraction in the Mali Sharr mountains.",
+                descriptionMk: "Природна атракција на планината Мали Шар.",
+                elevation: AppText.tr("Lartësia: rreth 1,800 m", "Elevation: about 1,800 m", "Надморска височина: околу 1.800 м"),
+                icon: Icons.water,
+              ),
+              _landmarkMarker(
+                point: _titoPeak,
+                nameSq: "Maja e Titos",
+                nameEn: "Titov Vrv",
+                nameMk: "Титов Врв",
+                descriptionSq: "Maja më e lartë e Malit Sharr, me pamje panoramike alpine.",
+                descriptionEn: "The highest peak of the Sharr Mountains, with panoramic alpine views.",
+                descriptionMk: "Највисокиот врв на Шар Планина со панорамски алпски поглед.",
+                elevation: AppText.tr("Lartësia: 2,748 m", "Elevation: 2,748 m", "Надморска височина: 2.748 м"),
+                icon: Icons.terrain,
+              ),
+              _landmarkMarker(
+                point: _blackLake,
+                nameSq: "Liqeni i Zi",
+                nameEn: "Black Lake",
+                nameMk: "Црно Езеро",
+                descriptionSq: "Liqen akullnajor në zonën e lartë shkëmbore të Malit Sharr.",
+                descriptionEn: "A glacial lake in the high rocky area of the Sharr Mountains.",
+                descriptionMk: "Глечерско езеро во високите карпести предели на Шар Планина.",
+                elevation: AppText.tr("Lartësia: rreth 2,122 m", "Elevation: about 2,122 m", "Надморска височина: околу 2.122 м"),
+                icon: Icons.water,
+              ),
+              _landmarkMarker(
+                point: _greatRudoka,
+                nameSq: "Rudoka e Madhe",
+                nameEn: "Great Rudoka",
+                nameMk: "Голема Рудока",
+                descriptionSq: "Majë e lartë malore në masivin e Malit Sharr.",
+                descriptionEn: "A high mountain summit in the Sharr Mountain range.",
+                descriptionMk: "Висок планински врв во масивот на Шар Планина.",
+                elevation: AppText.tr("Lartësia: 2,658 m", "Elevation: 2,658 m", "Надморска височина: 2.658 м"),
+                icon: Icons.terrain,
               ),
             ],
           ),
