@@ -202,7 +202,7 @@ class _MainScreenState extends State<MainScreen> {
               scrollDirection: Axis.horizontal,
               itemCount: categories.length,
               separatorBuilder: (_, __) => const SizedBox(width: 10),
-              itemBuilder: (context, i) => _category(categories[i].$1, categories[i].$2),
+              itemBuilder: (context, i) => _category(categories[i].$1, categories[i].$2, onTap: () => _openExploreCategory(i)),
             ),
           )),
         ),
@@ -400,16 +400,80 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-  Widget _category(IconData icon, String title) {
-    return Container(
-      width: 88,
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE7EAE4))),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, color: leaf, size: 25),
-        const SizedBox(height: 7),
-        Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-      ]),
+  void _openExploreCategory(int index) {
+    if (index < 2) {
+      setState(() => tab = index == 0 ? 1 : 2);
+      return;
+    }
+
+    final isFood = index == 2;
+    final title = isFood
+        ? AppText.tr("Ushqimi", "Food", "Храна")
+        : AppText.tr("Akomodimi", "Accommodation", "Сместување");
+    final places = isFood
+        ? <(IconData, String, String, LatLng)>[
+            (
+              Icons.local_cafe,
+              "Kaffe te Reka",
+              AppText.tr("Kafene në Novo Sellë", "Cafe in Novo Selo", "Кафуле во Ново Село"),
+              _kaffeTeReka,
+            ),
+          ]
+        : <(IconData, String, String, LatLng)>[
+            (
+              Icons.hotel,
+              "Mullajni",
+              AppText.tr("Vend akomodimi", "Accommodation", "Сместување"),
+              _mullajni,
+            ),
+          ];
+
+    Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 30),
+        children: [
+          Text(
+            isFood
+                ? AppText.tr("Restorante dhe kafene në zonë", "Restaurants and cafes in the area", "Ресторани и кафулиња во областа")
+                : AppText.tr("Vende për akomodim", "Places to stay", "Места за сместување"),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: forest),
+          ),
+          const SizedBox(height: 12),
+          ...places.map((place) => _businessPlace(
+            icon: place.$1,
+            title: place.$2,
+            subtitle: place.$3,
+            point: place.$4,
+          )),
+          if (places.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 24),
+              child: Text(AppText.tr("Së shpejti do të shtohen vende të reja.", "New places will be added soon.", "Наскоро ќе бидат додадени нови места.")),
+            ),
+        ],
+      ),
+    )));
+  }
+
+  Widget _category(IconData icon, String title, {required VoidCallback onTap}) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          width: 88,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE7EAE4))),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, color: leaf, size: 25),
+            const SizedBox(height: 7),
+            Text(title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ),
     );
   }
 
