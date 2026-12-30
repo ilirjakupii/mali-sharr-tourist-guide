@@ -64,28 +64,31 @@ class _SafetyGuidePageState extends State<SafetyGuidePage> {
   }
 
   Future<void> _sos() async {
-    final confirmed = await showDialog<bool>(
+    final action = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(_tr('Thirrje emergjente', 'Emergency call', 'Итен повик')),
-        content: Text(_tr('Do të hapet telefonuesi për numrin 112. Përdore vetëm në rast emergjence reale.', 'The phone dialer will open for 112. Use only for a real emergency.', 'Ќе се отвори повикувачот за бројот 112. Користете само при вистинска итност.')),
+        title: Text(_tr('Ndihmë emergjente', 'Emergency help', 'Итна помош')),
+        content: Text(_tr('Zgjidh një veprim. Thirr 112 vetëm në rast emergjence reale.', 'Choose an action. Call 112 only in a real emergency.', 'Изберете дејство. Повикајте 112 само при вистинска итност.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(_tr('Anulo', 'Cancel', 'Откажи'))),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(_tr('Vazhdo', 'Continue', 'Продолжи'))),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(_tr('Anulo', 'Cancel', 'Откажи'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'sms'), child: Text(_tr('Dërgo lokacion', 'Share location', 'Испрати локација'))),
+          FilledButton(onPressed: () => Navigator.pop(ctx, 'call'), child: Text(_tr('Telefono 112', 'Call 112', 'Повикај 112'))),
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (action == null) return;
     try {
-      final position = await _getPosition();
-      final coords = '${position.latitude.toStringAsFixed(6)}, ${position.longitude.toStringAsFixed(6)}';
-      final sms = Uri(scheme: 'sms', queryParameters: {'body': _tr('Kam nevojë për ndihmë. Lokacioni im: ', 'I need help. My location: ', 'Ми треба помош. Мојата локација: ') + coords});
-      if (await canLaunchUrl(sms)) await launchUrl(sms);
-      final phone = Uri(scheme: 'tel', path: '112');
-      await launchUrl(phone);
+      if (action == 'sms') {
+        final position = await _getPosition();
+        final coords = '${position.latitude.toStringAsFixed(6)}, ${position.longitude.toStringAsFixed(6)}';
+        final sms = Uri(scheme: 'sms', queryParameters: {'body': _tr('Kam nevojë për ndihmë. Lokacioni im: ', 'I need help. My location: ', 'Ми треба помош. Мојата локација: ') + coords});
+        await launchUrl(sms);
+      } else {
+        await launchUrl(Uri(scheme: 'tel', path: '112'));
+      }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${_tr('Nuk u mor lokacioni', 'Could not get location', 'Локацијата не беше достапна')}: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${_tr('Veprimi nuk u krye', 'Action could not be completed', 'Дејството не може да се изврши')}: $e')));
     }
   }
 
