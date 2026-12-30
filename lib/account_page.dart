@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
+import 'business_admin_page.dart';
 
 const _accountForest = Color(0xFF174C3B);
 
@@ -258,6 +259,20 @@ class _AccountPageState extends State<AccountPage> {
           const SizedBox(height: 12),
           const Center(child: CircularProgressIndicator()),
         ],
+        FutureBuilder<IdTokenResult>(
+          future: user.getIdTokenResult(true),
+          builder: (context, snapshot) {
+            if (snapshot.data?.claims?['admin'] != true) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: FilledButton.icon(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BusinessAdminPage())),
+                icon: const Icon(Icons.admin_panel_settings_outlined),
+                label: Text(AppText.tr("Hap panelin e administratorit", "Open administrator panel", "Отвори администраторски панел")),
+              ),
+            );
+          },
+        ),
         const SizedBox(height: 14),
         OutlinedButton.icon(
           onPressed: _returnToHome,
